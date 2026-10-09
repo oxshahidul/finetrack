@@ -63,34 +63,43 @@ export default function AttendancePage() {
   };
 
   // ---------- Roster ----------
-  const loadRoster = async () => {
+  const loadRoster = async (filterOverride, silent = false) => {
+    const f = filterOverride || setup;
     setRosterLoading(true);
     try {
       const params = { limit: 100, status: "active" };
-      if (setup.department) params.department = setup.department;
-      if (setup.semester) params.semester = setup.semester;
-      if (setup.batch) params.batch = setup.batch;
+      if (f.department) params.department = f.department;
+      if (f.semester) params.semester = f.semester;
+      if (f.batch) params.batch = f.batch;
       const data = await studentService.list(params);
       let items = data?.items || [];
       // Client-side fallback filter in case the API ignores a param
-      if (setup.department) items = items.filter((s) => s.department === setup.department);
-      if (setup.semester) items = items.filter((s) => String(s.semester) === String(setup.semester));
-      if (setup.batch) items = items.filter((s) => s.batch === setup.batch);
+      if (f.department) items = items.filter((s) => s.department?.toLowerCase() === String(f.department).toLowerCase());
+      if (f.semester) items = items.filter((s) => String(s.semester) === String(f.semester));
+      if (f.batch) items = items.filter((s) => s.batch === f.batch);
       if (items.length === 0) {
-        toast.error("No active students found for this filter.");
+        if (!silent) toast.error("No active students found. Try clearing Department / Semester / Batch.");
         setRoster([]);
+        setMarks({});
         return;
       }
       setRoster(items);
       const initial = {};
       items.forEach((s) => { initial[s._id] = { status: "P", aPlus: false }; });
       setMarks(initial);
+      if (!silent) toast.success(`${items.length} students loaded.`);
     } catch (err) {
-      toast.error(err?.message || "Failed to load roster.");
+      if (!silent) toast.error(err?.message || "Failed to load roster.");
     } finally {
       setRosterLoading(false);
     }
   };
+
+  // Auto-load all active students when the page opens
+  useEffect(() => {
+    loadRoster(emptySetup(), true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const counts = useMemo(() => {
     const vals = Object.values(marks);
@@ -263,9 +272,22 @@ export default function AttendancePage() {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={loadRoster} disabled={rosterLoading} variant="outline">
+            <Button onClick={() => loadRoster()} disabled={rosterLoading} variant="outline">
               <Users className="h-4 w-4 mr-1" /> {rosterLoading ? "Loading..." : "Load Roster"}
             </Button>
+            {(setup.department || setup.semester || setup.batch) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const cleared = { ...setup, department: "", semester: "", batch: "" };
+                  setSetup(cleared);
+                  loadRoster(cleared);
+                }}
+              >
+                Clear filters & reload all
+              </Button>
+            )}
             {roster.length > 0 && (
               <>
                 <Button onClick={() => markAll("P")} variant="outline" size="sm">All Present</Button>
@@ -274,7 +296,7 @@ export default function AttendancePage() {
             )}
           </div>
 
-          {roster.length > 0 && (
+          {roster.length > 0 ? (
             <div className="rounded-xl border border-border overflow-hidden">
               <div className="flex flex-wrap gap-2 px-4 py-3 bg-accent/50 text-sm">
                 <span className="inline-flex items-center gap-1"><Users className="h-4 w-4" /> Total: <b>{counts.total}</b></span>
@@ -341,6 +363,16 @@ export default function AttendancePage() {
                 </p>
               </div>
             </div>
+          ) : (
+            !rosterLoading && (
+              <div className="rounded-xl border border-dashed border-border p-6 text-center">
+                <Users className="h-6 w-6 mx-auto text-muted-foreground" />
+                <p className="text-sm font-medium mt-2">No students in the roster</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Clear Department / Semester / Batch above and click “Load Roster”.
+                </p>
+              </div>
+            )
           )}
         </CardContent>
       </Card>
