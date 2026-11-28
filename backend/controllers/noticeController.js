@@ -60,8 +60,35 @@ export const createNotice = wrapAsync(async (req, res) => {
 });
 
 export const deleteNotice = wrapAsync(async (req, res) => {
-  await Notice.findByIdAndDelete(req.params.id);
+  const notice = await Notice.findByIdAndDelete(req.params.id);
+  if (!notice) throw ApiError.notFound("Notice not found.");
+  logActivity({
+    actor: req.user._id,
+    actorModel: "Teacher",
+    actorName: req.user.name,
+    action: "notice_deleted",
+    entity: "Notice",
+    entityId: notice._id,
+    details: { title: notice.title },
+    ipAddress: getClientIp(req),
+    userAgent: req.headers["user-agent"] || "",
+  });
   return sendSuccess(res, {}, "Notice deleted.");
+});
+
+export const deleteAllNotices = wrapAsync(async (req, res) => {
+  const result = await Notice.deleteMany({});
+  logActivity({
+    actor: req.user._id,
+    actorModel: "Teacher",
+    actorName: req.user.name,
+    action: "notices_all_deleted",
+    entity: "Notice",
+    details: { count: result.deletedCount },
+    ipAddress: getClientIp(req),
+    userAgent: req.headers["user-agent"] || "",
+  });
+  return sendSuccess(res, { deleted: result.deletedCount }, `${result.deletedCount} notice(s) deleted.`);
 });
 
 export const markNoticeRead = wrapAsync(async (req, res) => {
@@ -76,4 +103,4 @@ export const markNoticeRead = wrapAsync(async (req, res) => {
   return sendSuccess(res, {}, "Notice marked as read.");
 });
 
-export default { listNotices, createNotice, deleteNotice, markNoticeRead };
+export default { listNotices, createNotice, deleteNotice, deleteAllNotices, markNoticeRead };

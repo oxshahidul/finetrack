@@ -4,7 +4,7 @@ import { sendSuccess, sendPaginated, getClientIp } from "../utils/response.js";
 import { wrapAsync } from "../middlewares/error.js";
 import logActivity from "../middlewares/audit.js";
 import { recomputeStudent } from "../services/recompute.js";
-import { exportStudentsExcel, importStudentsExcel } from "../services/excelService.js";
+import { exportStudentsExcel, importStudentsExcel, studentTemplateExcel } from "../services/excelService.js";
 import { upload } from "../middlewares/upload.js";
 
 const parseFilters = (q) => {
@@ -50,20 +50,26 @@ export const getStudent = wrapAsync(async (req, res) => {
 
 export const createStudent = wrapAsync(async (req, res) => {
   const body = req.body;
+  const studentId = body.studentId?.toUpperCase();
+  // Email is auto-generated when not provided (students log in with ID anyway)
+  const email = body.email?.toLowerCase() || (studentId ? `${studentId.toLowerCase()}@student.finetrack.edu` : undefined);
+  if (!body.name || !studentId || !body.department) {
+    throw ApiError.badRequest("Name, Student ID and Department are required.");
+  }
   const exists = await Student.findOne({
-    $or: [{ email: body.email?.toLowerCase() }, { studentId: body.studentId?.toUpperCase() }],
+    $or: [{ email }, { studentId }],
   });
   if (exists) throw ApiError.conflict("Student with this email or ID already exists.");
 
   const student = await Student.create({
     name: body.name,
-    studentId: body.studentId?.toUpperCase(),
-    email: body.email?.toLowerCase(),
-    password: body.password || `${body.studentId}@123`,
+    studentId,
+    email,
+    password: body.password || "Bu@1234",
     phone: body.phone || "",
     photo: body.photo || "",
     department: body.department,
-    semester: Number(body.semester),
+    semester: Number(body.semester) || 1,
     batch: body.batch,
     rollNumber: body.rollNumber || "",
     status: body.status || "active",
@@ -162,6 +168,13 @@ export const exportStudents = wrapAsync(async (req, res) => {
   return res.end(buffer);
 });
 
+export const downloadTemplate = wrapAsync(async (_req, res) => {
+  const buffer = await studentTemplateExcel();
+  res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  res.setHeader("Content-Disposition", 'attachment; filename="student-import-template.xlsx"');
+  return res.end(buffer);
+});
+
 export const importStudents = [
   upload.single("file"),
   wrapAsync(async (req, res) => {
@@ -201,5 +214,5 @@ export const getStudentStats = wrapAsync(async (req, res) => {
 
 export default {
   listStudents, getStudent, createStudent, updateStudent, deleteStudent,
-  bulkDeleteStudents, exportStudents, importStudents, getStudentStats,
+  bulkDeleteStudents, exportStudents, importStudents, getStudentStats, downloadTemplate,
 };

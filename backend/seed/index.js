@@ -15,6 +15,7 @@ import Notice from "../models/Notice.js";
 import Settings from "../models/Settings.js";
 import CustomPenalty from "../models/CustomPenalty.js";
 import ActivityLog from "../models/ActivityLog.js";
+import Master from "../models/Master.js";
 import { computePenalty } from "../utils/penaltyEngine.js";
 import { recomputeStudent } from "../services/recompute.js";
 import { generateReceiptNo } from "../utils/jwt.js";
@@ -38,6 +39,7 @@ async function seed() {
     Notice.deleteMany({}),
     CustomPenalty.deleteMany({}),
     ActivityLog.deleteMany({}).catch(() => {}),
+    Master.deleteMany({}),
     Settings.deleteMany({}),
   ]);
 
@@ -97,6 +99,15 @@ async function seed() {
   for (const c of customs) {
     await CustomPenalty.create({ ...c, createdBy: admin._id });
   }
+
+  // Master dropdown data (departments, semesters, batches — subjects are added by admin only)
+  const masterDepts = ["CSE", "EEE", "BBA", "English", "Civil", "Mechanical", "Architecture"];
+  const masterDocs = [
+    ...masterDepts.map((d, i) => ({ type: "department", value: d, sortOrder: i })),
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({ type: "semester", value: String(n), sortOrder: n })),
+    ...[67, 68, 69, 70, 71, 72, 73, 74, 75].map((n) => ({ type: "batch", value: `CSE-${n}`, department: "CSE", sortOrder: n })),
+  ];
+  await Master.insertMany(masterDocs);
 
   // Students
   const students = [];

@@ -13,8 +13,11 @@ import * as auditCtrl from "../controllers/auditController.js";
 import * as settingsCtrl from "../controllers/settingsController.js";
 import * as myCtrl from "../controllers/myStudentController.js";
 import * as attendanceCtrl from "../controllers/attendanceController.js";
+import * as teacherCtrl from "../controllers/teacherController.js";
+import * as masterCtrl from "../controllers/masterController.js";
+import * as bannerCtrl from "../controllers/bannerController.js";
 
-import { protect, requireTeacher, requireStudent } from "../middlewares/auth.js";
+import { protect, requireTeacher, requireStudent, requireAdmin } from "../middlewares/auth.js";
 
 const router = Router();
 
@@ -29,6 +32,7 @@ const authLimiter = rateLimit({
 // =================== Public ===================
 router.get("/health", (_req, res) => res.json({ success: true, message: "FineTrack API is healthy." }));
 router.get("/auth/public-settings", authCtrl.getPublicSettings);
+router.get("/banners", bannerCtrl.listBanners); // login page slideshow
 
 // =================== Auth ===================
 router.post("/auth/login", authLimiter, authCtrl.login);
@@ -58,6 +62,7 @@ router.get("/teacher/dashboard", dashboardCtrl.teacherDashboard);
 router.get("/teacher/students", studentCtrl.listStudents);
 router.get("/teacher/students/stats", studentCtrl.getStudentStats);
 router.get("/teacher/students/export", studentCtrl.exportStudents);
+router.get("/teacher/students/template", studentCtrl.downloadTemplate);
 router.post("/teacher/students/import", studentCtrl.importStudents);
 router.post("/teacher/students/bulk-delete", studentCtrl.bulkDeleteStudents);
 router.get("/teacher/students/:id", studentCtrl.getStudent);
@@ -83,6 +88,24 @@ router.post("/teacher/payments/bulk", paymentCtrl.bulkCreatePayments);
 router.delete("/teacher/payments/:id", paymentCtrl.deletePayment);
 router.get("/teacher/payments/:id/receipt", paymentCtrl.downloadReceipt);
 
+// Teacher / admin accounts (admin only — system access management)
+router.get("/teacher/teachers", requireAdmin, teacherCtrl.listTeachers);
+router.post("/teacher/teachers", requireAdmin, teacherCtrl.createTeacher);
+router.put("/teacher/teachers/:id", requireAdmin, teacherCtrl.updateTeacher);
+router.delete("/teacher/teachers/:id", requireAdmin, teacherCtrl.deleteTeacher);
+
+// Master data: dropdown options (teachers read, admin manages)
+router.get("/teacher/masters", masterCtrl.listMasters);
+router.post("/teacher/masters", requireAdmin, masterCtrl.createMaster);
+router.put("/teacher/masters/:id", requireAdmin, masterCtrl.updateMaster);
+router.delete("/teacher/masters/:id", requireAdmin, masterCtrl.deleteMaster);
+
+// Login-page slideshow (admin manages)
+router.get("/teacher/banners", requireAdmin, bannerCtrl.listBanners);
+router.post("/teacher/banners", requireAdmin, bannerCtrl.createBanner);
+router.put("/teacher/banners/:id", requireAdmin, bannerCtrl.updateBanner);
+router.delete("/teacher/banners/:id", requireAdmin, bannerCtrl.deleteBanner);
+
 // Attendance sheets (draft -> confirm generates penalties)
 router.get("/teacher/attendance", attendanceCtrl.listSheets);
 router.post("/teacher/attendance", attendanceCtrl.createSheet);
@@ -94,6 +117,7 @@ router.delete("/teacher/attendance/:id", attendanceCtrl.deleteSheet);
 // Notices
 router.get("/teacher/notices", noticeCtrl.listNotices);
 router.post("/teacher/notices", noticeCtrl.createNotice);
+router.delete("/teacher/notices/all", noticeCtrl.deleteAllNotices);
 router.delete("/teacher/notices/:id", noticeCtrl.deleteNotice);
 router.put("/teacher/notices/:id/read", noticeCtrl.markNoticeRead);
 

@@ -19,6 +19,7 @@ export default function NoticesPage() {
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [form, setForm] = useState({
     title: "", body: "", type: "announcement", audience: "all",
     targetDepartment: "", targetSemester: "", targetBatch: "", isPinned: false,
@@ -50,6 +51,16 @@ export default function NoticesPage() {
     onError: (err) => toast.error(err?.message || "Failed"),
   });
 
+  const deleteAllMutation = useMutation({
+    mutationFn: noticeService.removeAll,
+    onSuccess: (res) => {
+      toast.success(`${res?.data?.deleted ?? 0} notice(s) deleted.`);
+      queryClient.invalidateQueries(["notices"]);
+      setConfirmDeleteAll(false);
+    },
+    onError: (err) => toast.error(err?.message || "Failed"),
+  });
+
   const handleSave = () => {
     if (!form.title || !form.body) { toast.error("Title and body are required."); return; }
     createMutation.mutate(form);
@@ -58,7 +69,14 @@ export default function NoticesPage() {
   return (
     <PageContainer>
       <PageHeader title="Notices & Announcements" description="Send notices to students. They'll see them in their dashboard." icon={Bell}>
-        <Button onClick={() => setModalOpen(true)}><Plus className="h-4 w-4" /> New Notice</Button>
+        <div className="flex gap-2">
+          {(data?.items || []).length > 0 && (
+            <Button variant="destructive" onClick={() => setConfirmDeleteAll(true)}>
+              <Trash2 className="h-4 w-4" /> Delete All
+            </Button>
+          )}
+          <Button onClick={() => setModalOpen(true)}><Plus className="h-4 w-4" /> New Notice</Button>
+        </div>
       </PageHeader>
 
       <Card>
@@ -175,6 +193,15 @@ export default function NoticesPage() {
         title="Delete notice?"
         description="This notice will be permanently removed."
         confirmLabel="Delete"
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteAll}
+        onClose={() => setConfirmDeleteAll(false)}
+        onConfirm={() => deleteAllMutation.mutate()}
+        title="Delete all notices?"
+        description="Every notice will be permanently removed. This cannot be undone."
+        confirmLabel="Delete All"
       />
     </PageContainer>
   );

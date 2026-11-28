@@ -4,12 +4,17 @@ import { Settings as SettingsIcon, Save, Building2, DollarSign, Scale, Palette, 
 import toast from "react-hot-toast";
 import { settingsService } from "../../services";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import { PageContainer, PageHeader } from "../../components/common/StatCard";
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Label, Skeleton } from "../../components/ui";
+import BannerManager from "../../components/common/BannerManager";
+import { Images } from "lucide-react";
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [form, setForm] = useState(null);
 
   const { data, isLoading } = useQuery({
@@ -180,6 +185,23 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* ---- Login slideshow (admin only) ---- */}
+        {isAdmin && (
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Images className="h-4 w-4" /> Login Slides
+                <span className="text-xs font-normal text-muted-foreground">
+                  — images rotating on the login page's left panel
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BannerManager />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </PageContainer>
   );

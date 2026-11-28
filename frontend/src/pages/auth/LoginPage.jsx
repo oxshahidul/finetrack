@@ -2,11 +2,12 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
-import { GraduationCap, Mail, Lock, Eye, EyeOff, ArrowLeft, ShieldCheck, User } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ShieldCheck, User } from "lucide-react";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { Button, Input, Label, Spinner } from "../../components/ui";
+import BannerSlider from "../../components/common/BannerSlider";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -41,54 +42,39 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Left visual */}
-      <div className="hidden lg:flex flex-col justify-between p-10 bg-primary text-primary-foreground relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20"
+      {/* Left visual — full-bleed slideshow background */}
+      <div className="hidden lg:flex flex-col justify-between p-10 text-white relative overflow-hidden bg-black">
+        {/* Slideshow fills the whole panel */}
+        <BannerSlider full />
+
+        {/* Readability scrim (subtle, top & bottom only) */}
+        <div
+          className="absolute inset-0 z-[1] pointer-events-none"
           style={{
-            backgroundImage: "radial-gradient(circle at 20% 30%, white 1px, transparent 1px), radial-gradient(circle at 70% 60%, white 1px, transparent 1px)",
-            backgroundSize: "60px 60px",
+            background:
+              "linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 68%, rgba(0,0,0,0.5) 100%)",
           }}
         />
-        <div className="relative">
-          <div className="flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-white/15 flex items-center justify-center">
-              <GraduationCap className="h-5 w-5" />
+
+        {/* Header: logo + name, transparent overlay on the image */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-2.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)]">
+            <div className="h-11 w-11 rounded-xl overflow-hidden bg-white/95 ring-1 ring-white/40 shadow-md flex items-center justify-center shrink-0">
+              <img src="/BU-logo.jpg" alt="BU Logo" className="h-full w-full object-cover" />
             </div>
             <div>
-              <p className="font-bold leading-tight">{institution?.institutionName || "FineTrack"}</p>
-              <p className="text-xs opacity-80 leading-tight">Student Penalty Management System</p>
+              <p className="font-bold leading-tight text-white">{institution?.institutionName || "FineTrack"}</p>
+              <p className="text-xs text-white/85 leading-tight">Student Penalty Management System</p>
             </div>
           </div>
         </div>
 
-        <div className="relative">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl font-bold leading-tight"
-          >
-            Track penalties with chocolate, kacchi &amp; ducks. 🍫🍛🦆
-          </motion.h1>
-          <p className="mt-4 text-lg opacity-90">
-            A complete management system for educational institutions — beautiful dashboards, real-time analytics, PDF receipts &amp; Excel import/export.
-          </p>
-          <div className="mt-8 grid grid-cols-3 gap-4">
-            <div className="rounded-xl bg-white/10 p-4 backdrop-blur">
-              <p className="text-2xl font-bold">5</p>
-              <p className="text-xs opacity-80">Payment methods</p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-4 backdrop-blur">
-              <p className="text-2xl font-bold">3</p>
-              <p className="text-xs opacity-80">Export formats</p>
-            </div>
-            <div className="rounded-xl bg-white/10 p-4 backdrop-blur">
-              <p className="text-2xl font-bold">100%</p>
-              <p className="text-xs opacity-80">Role-based access</p>
-            </div>
-          </div>
-        </div>
+        {/* Spacer (middle) — keeps justify-between layout */}
+        <div className="relative z-10" aria-hidden="true" />
 
-        <p className="relative text-xs opacity-70">© {new Date().getFullYear()} {institution?.institutionName || "FineTrack"}. All rights reserved.</p>
+        <p className="relative z-10 text-xs text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
+          © {new Date().getFullYear()} {institution?.institutionName || "FineTrack"}. All rights reserved.
+        </p>
       </div>
 
       {/* Right form */}
@@ -98,10 +84,6 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md"
         >
-          <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6">
-            <ArrowLeft className="h-4 w-4" /> Back to home
-          </Link>
-
           <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>
           <p className="text-sm text-muted-foreground mt-1">Sign in to your account to continue.</p>
 
@@ -187,7 +169,7 @@ export default function LoginPage() {
           <div className="mt-6 rounded-xl border border-dashed border-border bg-accent/40 p-4 text-xs">
             <p className="font-semibold mb-1">Demo Credentials</p>
             <p>👨‍🏫 Teacher: <code className="bg-card px-1 rounded">admin@finetrack.edu</code> / <code className="bg-card px-1 rounded">Admin@123</code></p>
-            <p>🎓 Student: <code className="bg-card px-1 rounded">rifat.20220001@student.finetrack.edu</code> or ID <code className="bg-card px-1 rounded">20220001</code> / <code className="bg-card px-1 rounded">Student@123</code></p>
+            <p>🎓 Student: <code className="bg-card px-1 rounded">Student ID</code> / <code className="bg-card px-1 rounded">Bu@1234</code></p>
           </div>
         </motion.div>
       </div>

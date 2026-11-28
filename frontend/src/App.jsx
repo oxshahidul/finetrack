@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
-import LandingPage from "./pages/auth/LandingPage";
 import LoginPage from "./pages/auth/LoginPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/auth/ResetPasswordPage";
@@ -13,6 +12,7 @@ import TeacherDashboard from "./pages/teacher/Dashboard";
 import StudentsPage from "./pages/teacher/Students";
 import StudentDetailPage from "./pages/teacher/StudentDetail";
 import AttendancePage from "./pages/teacher/Attendance";
+import TeachersPage from "./pages/teacher/Teachers";
 import PenaltiesPage from "./pages/teacher/Penalties";
 import PaymentsPage from "./pages/teacher/Payments";
 import ReportsPage from "./pages/teacher/Reports";
@@ -37,11 +37,18 @@ function Protected({ children, role }) {
   return children;
 }
 
+function RootRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to={user.role === "student" ? "/student" : "/dashboard"} replace />;
+  return <LoginPage />;
+}
+
 export default function App() {
   return (
     <Routes>
-      {/* Public */}
-      <Route path="/" element={<LandingPage />} />
+      {/* Login is the home page */}
+      <Route path="/" element={<RootRoute />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -59,6 +66,7 @@ export default function App() {
         <Route path="students" element={<StudentsPage />} />
         <Route path="students/:id" element={<StudentDetailPage />} />
         <Route path="attendance" element={<AttendancePage />} />
+        <Route path="teachers" element={<Protected role={["admin"]}><TeachersPage /></Protected>} />
         <Route path="penalties" element={<PenaltiesPage />} />
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="reports" element={<ReportsPage />} />

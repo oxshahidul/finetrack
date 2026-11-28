@@ -1,6 +1,5 @@
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
-import bcrypt from "bcryptjs";
 
 export async function exportStudentsExcel(students) {
   const wb = new ExcelJS.Workbook();
@@ -59,10 +58,23 @@ export async function importStudentsExcel(filePath, teacher) {
   const ws = wb.getWorksheet(1);
   if (!ws) throw new Error("Excel file is empty.");
 
+  // Excel turns values like "Bu@1234" into hyperlink objects { text, hyperlink }.
+  // Without this, String(value) becomes "[object Object]" — a common login failure.
+  const cellText = (v) => {
+    if (v === null || v === undefined) return "";
+    if (typeof v === "object") {
+      if (v.text !== undefined) return String(v.text);
+      if (v.richText) return v.richText.map((r) => r.text).join("");
+      if (v.result !== undefined) return String(v.result);
+      return "";
+    }
+    return String(v);
+  };
+
   const rows = [];
   const headers = [];
   ws.getRow(1).eachCell((cell, col) => {
-    headers[col] = String(cell.value || "").trim().toLowerCase().replace(/\s+/g, "_");
+    headers[col] = cellText(cell.value).trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   });
 
   ws.eachRow((row, i) => {
@@ -70,7 +82,7 @@ export async function importStudentsExcel(filePath, teacher) {
     const obj = {};
     row.eachCell((cell, col) => {
       const key = headers[col];
-      if (key) obj[key] = cell.value;
+      if (key) obj[key] = cellText(cell.value).trim();
     });
     if (obj.student_id || obj.studentid || obj.email) rows.push(obj);
   });
@@ -79,22 +91,23 @@ export async function importStudentsExcel(filePath, teacher) {
   let skipped = 0;
   for (const r of rows) {
     const studentId = (r.student_id || r.studentid || "").toString().trim().toUpperCase();
-    const email = (r.email || "").toString().trim().toLowerCase();
-    const name = (r.name || "").toString().trim();
+    const name = (r.name || r.full_name || r.fullname || "").toString().trim();
+    // Email optional — auto-generate from student ID (matches template + manual form)
+    const email = (r.email || (studentId ? `${studentId.toLowerCase()}@student.finetrack.edu` : "")).toString().trim().toLowerCase();
     if (!studentId || !email || !name) { skipped++; continue; }
 
     const exists = await Student.findOne({ $or: [{ email }, { studentId }] });
     if (exists) { skipped++; continue; }
 
-    const plainPassword = (r.password || `${studentId}@123`).toString();
-    const salt = await bcrypt.genSalt(12);
-    const password = await bcrypt.hash(plainPassword, salt);
+    // Plain password — the Student model's pre-save hook hashes it (do NOT pre-hash here)
+    // Default is Bu@1234 (institution default; students log in with Student ID)
+    const plainPassword = r.password || "Bu@1234";
 
     await Student.create({
       name,
       studentId,
       email,
-      password,
+      password: plainPassword,
       phone: (r.phone || "").toString(),
       department: (r.department || "CSE").toString(),
       semester: Number(r.semester) || 1,
@@ -239,4 +252,74 @@ export function exportReportCsv(data) {
   return lines.join("\n");
 }
 
-export default { exportStudentsExcel, importStudentsExcel, exportReportExcel, exportReportCsv };
+export const TEMPLATE_DEPARTMENTS = ["CSE", "EEE", "BBA", "English", "Civil", "Mechanical", "Architecture"];
+export const TEMPLATE_SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+export const TEMPLATE_BATCH_NUMBERS = [67, 68, 69, 70, 71, 72, 73, 74, 75];
+export const TEMPLATE_STATUSES = ["active", "inactive", "graduated"];
+
+// Batch series is fixed: CSE-67 ... CSE-75
+export function batchOptionsFor() {
+  return TEMPLATE_BATCH_NUMBERS.map((n) => `CSE-${n}`);
+}
+
+/**
+ * Bulk-import template: fill-and-upload workbook with dropdown validations.
+ * Columns match importStudentsExcel keys (email/phone/roll intentionally omitted —
+ * email is auto-generated from Student ID on import).
+ */
+export async function studentTemplateExcel() {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Students");
+  ws.columns = [
+    { header: "Student ID *", key: "studentId", width: 16 },
+    { header: "Name *", key: "name", width: 30 },
+    { header: "Department *", key: "department", width: 16 },
+    { header: "Semester *", key: "semester", width: 12 },
+    { header: "Batch *", key: "batch", width: 14 },
+    { header: "Password", key: "password", width: 20 },
+    { header: "Status", key: "status", width: 12 },
+  ];
+  const header = ws.getRow(1);
+  header.font = { bold: true, color: "FFFFFFFF" };
+  header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+  header.alignment = { vertical: "middle", horizontal: "center" };
+
+  // Hidden lists for dropdown validations
+  const lists = wb.addWorksheet("Lists");
+  lists.state = "hidden";
+  lists.getColumn(1).values = ["Department", ...TEMPLATE_DEPARTMENTS];
+  lists.getColumn(2).values = ["Semester", ...TEMPLATE_SEMESTERS];
+  const allBatches = batchOptionsFor();
+  lists.getColumn(3).values = ["Batch", ...allBatches];
+  lists.getColumn(4).values = ["Status", ...TEMPLATE_STATUSES];
+
+  const LAST_ROW = 500;
+  for (let r = 2; r <= LAST_ROW; r++) {
+    ws.getCell(`C${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Lists!$A$2:$A$${TEMPLATE_DEPARTMENTS.length + 1}`] };
+    ws.getCell(`D${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Lists!$B$2:$B$${TEMPLATE_SEMESTERS.length + 1}`] };
+    ws.getCell(`E${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Lists!$C$2:$C$${allBatches.length + 1}`] };
+    ws.getCell(`G${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Lists!$D$2:$D$${TEMPLATE_STATUSES.length + 1}`] };
+  }
+
+  // One guide row (clearly marked, skipped on import if left as-is? No — user must delete it.
+  // Instead explain via Instructions sheet so no stray rows get imported.)
+  const guide = wb.addWorksheet("How to use");
+  guide.columns = [{ header: "", key: "text", width: 110 }];
+  [
+    "Bulk Student Import — instructions",
+    "",
+    "1. Go to the 'Students' sheet and fill one student per row starting from row 2.",
+    "2. Required columns (*): Student ID, Name, Department, Semester, Batch.",
+    "3. Department, Semester, Batch and Status cells have dropdowns — pick from the list.",
+    "   Batch is CSE-67 ... CSE-75 (pick from the dropdown).",
+    "4. Password is optional. Left blank it becomes  Bu@1234  (institution default).",
+    "5. Email is auto-generated from the Student ID — no Email column needed.",
+    "6. Status defaults to 'active' when left blank.",
+    "7. Do NOT edit the header row. Then upload the file via Students → Import.",
+  ].forEach((line) => guide.addRow({ text: line }));
+  guide.getRow(1).font = { bold: true, size: 14 };
+
+  return wb.xlsx.writeBuffer();
+}
+
+export default { exportStudentsExcel, importStudentsExcel, exportReportExcel, exportReportCsv, studentTemplateExcel, batchOptionsFor, TEMPLATE_DEPARTMENTS, TEMPLATE_SEMESTERS, TEMPLATE_BATCH_NUMBERS, TEMPLATE_STATUSES };

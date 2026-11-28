@@ -2,22 +2,28 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import {
-  Users, Plus, Upload, Download, Pencil, Trash2, Eye, Search, Filter, X, FileSpreadsheet,
+  Users, Plus, Upload, Download, Pencil, Trash2, Eye, Search, Filter, X, FileSpreadsheet, FileDown,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { studentService, apiRoot } from "../../services";
+import { useMasters, FALLBACK_DEPARTMENTS, FALLBACK_SEMESTERS, fallbackBatches } from "../../hooks/useMasters";
 import { PageContainer, PageHeader } from "../../components/common/StatCard";
 import { Button, Card, CardContent, Input, Label, Select, Modal, ConfirmDialog, Avatar, Badge, EmptyState } from "../../components/ui";
 import { DataTable } from "../../components/common/DataTable";
 import { formatDate, formatMoney, downloadBlob } from "../../utils";
 
-const DEPARTMENTS = ["CSE", "EEE", "BBA", "English", "Civil", "Mechanical", "Architecture"];
+const DEPARTMENTS = FALLBACK_DEPARTMENTS;
 const STATUSES = ["active", "inactive", "graduated"];
+const SEMESTERS = FALLBACK_SEMESTERS;
+const BATCH_NUMBERS = [67, 68, 69, 70, 71, 72, 73, 74, 75];
+
+// Batch options follow the department, e.g. CSE -> CSE-67 ... CSE-75
+const batchOptions = fallbackBatches;
 
 const emptyForm = {
-  name: "", studentId: "", email: "", phone: "", password: "",
-  department: "CSE", semester: 1, batch: new Date().getFullYear().toString(),
-  rollNumber: "", status: "active",
+  name: "", studentId: "", password: "",
+  department: "CSE", semester: 1, batch: "CSE-67",
+  status: "active",
 };
 
 export default function StudentsPage() {
@@ -34,10 +40,13 @@ export default function StudentsPage() {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 
+  // Admin-managed dropdown options (hook already falls back to built-ins)
+  const { departments: deptOpts, semesters: semOpts, batchesByDept: batchOptsFor } = useMasters();
+
   const queryParams = useMemo(() => ({
     page, limit, ...appliedFilters,
     sortBy: appliedFilters.sortBy || "createdAt",
-    sortOrder: appliedFilters.sortOrder || "desc",
+    sortOrder: appliedFilters.sortOrder || "asc",
   }), [page, limit, appliedFilters]);
 
   const { data, isLoading, isFetching } = useQuery({
@@ -48,8 +57,9 @@ export default function StudentsPage() {
 
   const createMutation = useMutation({
     mutationFn: (payload) => studentService.create(payload),
-    onSuccess: () => {
-      toast.success("Student created.");
+    onSuccess: (student) => {
+      const pwd = form.password || "Bu@1234";
+      toast.success(`Student created. Login — ID: ${student.studentId} / Password: ${pwd}`, { duration: 7000 });
       queryClient.invalidateQueries(["students"]);
       setModalOpen(false);
     },
@@ -97,21 +107,18 @@ export default function StudentsPage() {
     setForm({
       name: student.name || "",
       studentId: student.studentId || "",
-      email: student.email || "",
-      phone: student.phone || "",
       password: "",
       department: student.department || "CSE",
       semester: student.semester || 1,
-      batch: student.batch || "",
-      rollNumber: student.rollNumber || "",
+      batch: student.batch || "CSE-67",
       status: student.status || "active",
     });
     setModalOpen(true);
   };
 
   const handleSave = () => {
-    if (!form.name || !form.studentId || !form.email || !form.department) {
-      toast.error("Name, Student ID, Email and Department are required.");
+    if (!form.name || !form.studentId || !form.department) {
+      toast.error("Name, Student ID and Department are required.");
       return;
     }
     const payload = { ...form, semester: Number(form.semester) };
@@ -149,6 +156,20 @@ export default function StudentsPage() {
     }
   };
 
+  const handleTemplate = async () => {
+    try {
+      const token = localStorage.getItem("finetrack_token");
+      const url = `${apiRoot}${studentService.templateUrl()}`;
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new Error("Template download failed");
+      const blob = await res.blob();
+      downloadBlob(blob, "student-import-template.xlsx");
+      toast.success("Template downloaded — fill it and Import.");
+    } catch (err) {
+      toast.error(err?.message || "Template download failed");
+    }
+  };
+
   const handleImport = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -170,7 +191,7 @@ export default function StudentsPage() {
           <Avatar name={s.name} src={s.photo} className="h-9 w-9 text-xs" />
           <div>
             <p className="font-medium">{s.name}</p>
-            <p className="text-xs text-muted-foreground">{s.email}</p>
+            <p className="text-xs text-muted-foreground font-mono">{s.studentId}</p>
           </div>
         </div>
       ),
@@ -215,7 +236,10 @@ export default function StudentsPage() {
         <Button variant="outline" onClick={handleExport}>
           <Download className="h-4 w-4" /> Export
         </Button>
-        <label className="btn btn-outline cursor-pointer">
+        <Button variant="outline" onClick={handleTemplate} title="Download Excel template for bulk import">
+          <FileDown className="h-4 w-4" /> Template
+        </Button>
+        <label className="btn btn-outline cursor-pointer" title="Import filled template">
           <Upload className="h-4 w-4" /> Import
           <input type="file" accept=".xlsx,.xls" className="hidden" onChange={handleImport} />
         </label>
@@ -262,12 +286,15 @@ export default function StudentsPage() {
               <Label>Department</Label>
               <Select value={filters.department} onChange={(e) => setFilters((f) => ({ ...f, department: e.target.value }))}>
                 <option value="">All</option>
-                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                {deptOpts.map((d) => <option key={d} value={d}>{d}</option>)}
               </Select>
             </div>
             <div>
               <Label>Semester</Label>
-              <Input type="number" min="1" max="12" value={filters.semester} onChange={(e) => setFilters((f) => ({ ...f, semester: e.target.value }))} />
+              <Select value={filters.semester} onChange={(e) => setFilters((f) => ({ ...f, semester: e.target.value }))}>
+                <option value="">All</option>
+                {semOpts.map((s) => <option key={s} value={s}>{s}</option>)}
+              </Select>
             </div>
             <div>
               <Label>Batch</Label>
@@ -314,41 +341,39 @@ export default function StudentsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <Label>Full Name *</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Rifat Islam" />
           </div>
           <div>
             <Label>Student ID *</Label>
-            <Input value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} disabled={!!editing} />
-          </div>
-          <div>
-            <Label>Email *</Label>
-            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </div>
-          <div>
-            <Label>Phone</Label>
-            <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            <Input value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} disabled={!!editing} placeholder="e.g. CSE-68-001" />
           </div>
           <div>
             <Label>{editing ? "New Password (leave blank to keep)" : "Password"}</Label>
-            <Input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={editing ? "••••••" : "Auto: studentId@123"} />
+            <Input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={editing ? "••••••" : "Auto: Bu@1234"} />
           </div>
           <div>
             <Label>Department *</Label>
-            <Select value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })}>
-              {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+            <Select
+              value={form.department}
+              onChange={(e) => setForm({ ...form, department: e.target.value })}
+            >
+              {deptOpts.map((d) => <option key={d} value={d}>{d}</option>)}
             </Select>
           </div>
           <div>
             <Label>Semester</Label>
-            <Input type="number" min="1" max="12" value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })} />
+            <Select value={form.semester} onChange={(e) => setForm({ ...form, semester: e.target.value })}>
+              {SEMESTERS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </Select>
           </div>
           <div>
             <Label>Batch</Label>
-            <Input value={form.batch} onChange={(e) => setForm({ ...form, batch: e.target.value })} />
-          </div>
-          <div>
-            <Label>Roll Number</Label>
-            <Input value={form.rollNumber} onChange={(e) => setForm({ ...form, rollNumber: e.target.value })} />
+            <Select value={form.batch} onChange={(e) => setForm({ ...form, batch: e.target.value })}>
+              {!batchOptsFor(form.department).includes(form.batch) && form.batch && (
+                <option value={form.batch}>{form.batch} (existing)</option>
+              )}
+              {batchOptsFor(form.department).map((b) => <option key={b} value={b}>{b}</option>)}
+            </Select>
           </div>
           <div>
             <Label>Status</Label>

@@ -54,8 +54,12 @@ async function buildMarks(marks) {
         studentIdNo: s.studentId,
         status: m.status === "A" ? "A" : "P",
         aPlus: m.aPlus === true,
+        createdAt: s.createdAt,
       };
-    });
+    })
+    // First-to-last: student add/import order (fixes reversed sheets)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+    .map(({ createdAt, ...rest }) => rest);
 }
 
 function sheetScope(sheet) {
@@ -159,8 +163,16 @@ export const listSheets = wrapAsync(async (req, res) => {
 export const getSheet = wrapAsync(async (req, res) => {
   const sheet = await Attendance.findById(req.params.id)
     .populate("createdBy", "name")
-    .populate("marks.student", "name studentId photo department semester batch");
+    .populate("marks.student", "name studentId photo department semester batch createdAt");
   if (!sheet) throw ApiError.notFound("Attendance sheet not found.");
+  // Display students first-to-last (add/import order) even for sheets saved reversed
+  if (Array.isArray(sheet.marks)) {
+    sheet.marks.sort((a, b) => {
+      const ta = a.student?.createdAt ? new Date(a.student.createdAt).getTime() : 0;
+      const tb = b.student?.createdAt ? new Date(b.student.createdAt).getTime() : 0;
+      return ta - tb;
+    });
+  }
   return sendSuccess(res, { sheet }, "Attendance sheet fetched.");
 });
 

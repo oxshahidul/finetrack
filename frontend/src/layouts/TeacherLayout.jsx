@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, Users, ClipboardCheck, Gavel, Wallet, FileText, Trophy, BarChart3,
   Bell, ScrollText, Settings, User, LogOut, Menu, X, Moon, Sun, GraduationCap,
-  Search, ChevronDown,
+  Search, ChevronDown, UserCog,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -15,6 +15,7 @@ const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/students", label: "Students", icon: Users },
   { to: "/attendance", label: "Attendance", icon: ClipboardCheck },
+  { to: "/teachers", label: "Teachers & Access", icon: UserCog, adminOnly: true },
   { to: "/penalties", label: "Penalties", icon: Gavel },
   { to: "/payments", label: "Payments", icon: Wallet },
   { to: "/reports", label: "Reports", icon: FileText },
@@ -51,7 +52,7 @@ export default function TeacherLayout() {
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-        {navItems.map((item) => (
+        {navItems.filter((item) => !item.adminOnly || user?.role === "admin").map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

@@ -228,6 +228,12 @@ This creates:
 
 ### 4. Run
 
+**Windows — double-click (easiest):**
+- Double-click **`run-finetrack.bat`** — it checks Node.js, installs dependencies on first run, checks MongoDB, starts backend (`:5000`) + frontend (`:5173`) in separate windows, and opens the browser.
+- Double-click **`stop-finetrack.bat`** to stop both servers.
+
+**Manual (any OS):**
+
 In two terminals:
 ```bash
 # Terminal 1 — backend
@@ -346,6 +352,24 @@ For production deployment:
 4. Set `CLIENT_URL` to your deployed frontend URL
 5. Serve frontend `dist/` via any static host (Nginx, Vercel, Netlify)
 6. Run frontend behind a reverse proxy that proxies `/api` to the backend
+
+### 🐳 Docker / Free VM (Oracle Always Free)
+
+Run the entire stack (frontend + backend + MongoDB) on one free VM with persistent data:
+
+```bash
+cp .env.deploy.example .env   # set JWT_SECRET + CLIENT_URL
+bash scripts/setup-vm.sh      # installs Docker, builds & starts all services
+```
+
+Full step-by-step guide: **[DEPLOY.md](DEPLOY.md)**
+
+| Command | Purpose |
+|---|---|
+| `docker compose up -d` | Start all services |
+| `docker compose down` | Stop all services |
+| `bash scripts/backup.sh` | Backup MongoDB + uploads (keeps last 10) |
+| `bash scripts/restore.sh <backup.tar.gz>` | Restore from backup |
 
 ---
 

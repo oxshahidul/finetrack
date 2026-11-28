@@ -20,6 +20,7 @@ export const studentService = {
   bulkDelete: (ids) => api.post("/teacher/students/bulk-delete", { ids }).then((r) => r.data.data),
   stats: () => api.get("/teacher/students/stats").then((r) => r.data.data),
   exportUrl: (params) => `/teacher/students/export?${new URLSearchParams(params).toString()}`,
+  templateUrl: () => "/teacher/students/template",
   importFile: (file) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -65,6 +66,7 @@ export const noticeService = {
   list: (params) => api.get("/notices", { params }).then((r) => r.data.data),
   create: (payload) => api.post("/teacher/notices", payload).then((r) => r.data.data.notice),
   remove: (id) => api.delete(`/teacher/notices/${id}`).then((r) => r.data),
+  removeAll: () => api.delete("/teacher/notices/all").then((r) => r.data),
   markRead: (id) => api.put(`/notices/${id}/read`).then((r) => r.data),
 };
 
@@ -96,6 +98,45 @@ export const attendanceService = {
   update: (id, payload) => api.put(`/teacher/attendance/${id}`, payload).then((r) => r.data.data.sheet),
   confirm: (id) => api.post(`/teacher/attendance/${id}/confirm`).then((r) => r.data),
   remove: (id) => api.delete(`/teacher/attendance/${id}`).then((r) => r.data),
+};
+
+export const teacherService = {
+  list: (params) => api.get("/teacher/teachers", { params }).then((r) => r.data.data),
+  create: (payload) => api.post("/teacher/teachers", payload).then((r) => r.data.data.teacher),
+  update: (id, payload) => api.put(`/teacher/teachers/${id}`, payload).then((r) => r.data.data.teacher),
+  remove: (id) => api.delete(`/teacher/teachers/${id}`).then((r) => r.data),
+};
+
+export const masterService = {
+  list: (params) => api.get("/teacher/masters", { params }).then((r) => r.data.data),
+  create: (payload) => api.post("/teacher/masters", payload).then((r) => r.data.data.master),
+  update: (id, payload) => api.put(`/teacher/masters/${id}`, payload).then((r) => r.data.data.master),
+  remove: (id) => api.delete(`/teacher/masters/${id}`).then((r) => r.data),
+};
+
+export const bannerService = {
+  // public — login page slideshow (active slides only)
+  list: () => api.get("/banners").then((r) => r.data.data.banners),
+  // admin — includes hidden slides
+  adminList: () => api.get("/teacher/banners").then((r) => r.data.data.banners),
+  create: (file, title = "") => {
+    const fd = new FormData();
+    fd.append("image", file);
+    if (title) fd.append("title", title);
+    return api
+      .post("/teacher/banners", fd, { headers: { "Content-Type": "multipart/form-data" } })
+      .then((r) => r.data.data.banner);
+  },
+  update: (id, payload) => api.put(`/teacher/banners/${id}`, payload).then((r) => r.data.data.banner),
+  updateFile: (id, file) => {
+    const fd = new FormData();
+    fd.append("image", file);
+    return api
+      .put(`/teacher/banners/${id}`, fd, { headers: { "Content-Type": "multipart/form-data" } })
+      .then((r) => r.data.data.banner);
+  },
+  move: (id, dir) => api.put(`/teacher/banners/${id}`, { move: dir }).then((r) => r.data.data.banner),
+  remove: (id) => api.delete(`/teacher/banners/${id}`).then((r) => r.data),
 };
 
 export const apiRoot = api.defaults.baseURL;

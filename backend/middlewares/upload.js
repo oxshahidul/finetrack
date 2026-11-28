@@ -4,7 +4,7 @@ import fs from "fs";
 import config from "../config/index.js";
 
 const baseDir = path.resolve(config.upload.dir);
-["students", "penalties"].forEach((d) => {
+["students", "penalties", "banners"].forEach((d) => {
   const p = path.join(baseDir, d);
   if (!fs.existsSync(p)) fs.mkdirSync(p, { recursive: true });
 });
@@ -13,6 +13,7 @@ const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     let dir = "students";
     if (file.fieldname === "penaltyAttachment") dir = "penalties";
+    if (file.fieldname === "image") dir = "banners";
     const full = path.join(baseDir, dir);
     cb(null, full);
   },
