@@ -1,4 +1,3 @@
-# Render auto-detects a Dockerfile in the repo root and builds the nginx
-# (frontend) image. Backend must be built as a plain Node service instead.
-Dockerfile
-docker-compose.yml
+# Render must not auto-detect a Dockerfile in the repo root.
+# The multi-stage Docker image lives in Dockerfile.docker (used by docker compose only).
+Dockerfile.docker

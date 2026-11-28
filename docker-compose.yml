@@ -22,7 +22,7 @@ services:
   backend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.docker
       target: backend
     container_name: finetrack-backend
     restart: unless-stopped
@@ -52,7 +52,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.docker
       target: frontend
     container_name: finetrack-frontend
     restart: unless-stopped
