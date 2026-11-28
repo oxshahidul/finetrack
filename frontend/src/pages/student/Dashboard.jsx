@@ -56,7 +56,7 @@ export default function StudentDashboard() {
             <Avatar name={s?.name} src={s?.photo} className="h-20 w-20 text-2xl" />
             <div className="flex-1">
               <h1 className="text-2xl font-bold">{s?.name}</h1>
-              <p className="text-sm text-muted-foreground">{s?.email}</p>
+              <p className="text-sm text-muted-foreground">{s?.studentId}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Badge variant="info">{s?.department}</Badge>
                 <Badge variant="muted">Semester {s?.semester}</Badge>
