@@ -115,7 +115,7 @@ export async function runSeedInline() {
       name,
       studentId,
       email: `${first.toLowerCase()}.${studentId.toLowerCase()}@student.finetrack.edu`,
-      password: "Student@123",
+      password: "Bu@1234",
       phone: `+88017${String(10000000 + i).padStart(8, "0")}`,
       department: dept,
       semester: sem,

@@ -1,24 +1,9 @@
-import fs from "fs";
-import path from "path";
 import Banner from "../models/Banner.js";
 import ApiError from "../utils/ApiError.js";
 import { sendSuccess, getClientIp } from "../utils/response.js";
 import { wrapAsync } from "../middlewares/error.js";
 import logActivity from "../middlewares/audit.js";
-import { upload } from "../middlewares/upload.js";
-
-// Path stored in DB -> absolute file path
-const absPath = (publicPath) =>
-  path.resolve(process.cwd(), String(publicPath).replace(/^\/+/, "").replace(/^uploads[\\/]/, "uploads/"));
-
-const removeFile = (publicPath) => {
-  try {
-    const p = absPath(publicPath);
-    if (p.includes(`${path.sep}uploads${path.sep}`) && fs.existsSync(p)) fs.unlinkSync(p);
-  } catch {
-    /* best-effort cleanup */
-  }
-};
+import { uploadImage, storeImage, removeImage } from "../middlewares/upload.js";
 
 const log = (req, action, details) =>
   logActivity({
@@ -43,12 +28,14 @@ export const listBanners = wrapAsync(async (req, res) => {
 
 // Admin: upload a new slide (goes to the bottom of the order)
 export const createBanner = [
-  upload.single("image"),
+  uploadImage.single("image"),
   wrapAsync(async (req, res) => {
     if (!req.file) throw ApiError.badRequest("Image file is required.");
+    const { url, publicId } = await storeImage(req.file, "banners");
     const last = await Banner.findOne({}).sort({ sortOrder: -1 }).lean();
     const banner = await Banner.create({
-      image: `/uploads/banners/${req.file.filename}`,
+      image: url,
+      publicId,
       title: (req.body.title || "").trim(),
       sortOrder: (last?.sortOrder || 0) + 1,
     });
@@ -59,15 +46,18 @@ export const createBanner = [
 
 // Admin: replace image, rename, reorder or hide a slide
 export const updateBanner = [
-  upload.single("image"),
+  uploadImage.single("image"),
   wrapAsync(async (req, res) => {
     const banner = await Banner.findById(req.params.id);
     if (!banner) throw ApiError.notFound("Slide not found.");
 
     if (req.file) {
       const old = banner.image;
-      banner.image = `/uploads/banners/${req.file.filename}`;
-      removeFile(old);
+      const oldId = banner.publicId;
+      const { url, publicId } = await storeImage(req.file, "banners");
+      banner.image = url;
+      banner.publicId = publicId;
+      await removeImage(old, oldId);
     }
     if (req.body.title !== undefined) banner.title = String(req.body.title).trim();
     if (req.body.isActive !== undefined) banner.isActive = req.body.isActive === "true" || req.body.isActive === true;
@@ -102,7 +92,7 @@ export const updateBanner = [
 export const deleteBanner = wrapAsync(async (req, res) => {
   const banner = await Banner.findById(req.params.id);
   if (!banner) throw ApiError.notFound("Slide not found.");
-  removeFile(banner.image);
+  await removeImage(banner.image, banner.publicId);
   await banner.deleteOne();
   log(req, "banner_deleted", { id: req.params.id, image: banner.image });
   return sendSuccess(res, {}, "Slide deleted.");

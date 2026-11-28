@@ -362,7 +362,9 @@ cp .env.deploy.example .env   # set JWT_SECRET + CLIENT_URL
 bash scripts/setup-vm.sh      # installs Docker, builds & starts all services
 ```
 
-Full step-by-step guide: **[DEPLOY.md](DEPLOY.md)**
+Full step-by-step guides:
+- **[DEPLOY.md](DEPLOY.md)** — Oracle Cloud Always Free VM (card required, everything in one place)
+- **[DEPLOY-FREE.md](DEPLOY-FREE.md)** — Vercel + Render + Atlas + Cloudinary (**no credit card needed**)
 
 | Command | Purpose |
 |---|---|

@@ -20,6 +20,9 @@ const config = {
   upload: {
     dir: process.env.UPLOAD_DIR || "uploads",
     maxFileSize: parseInt(process.env.MAX_FILE_SIZE || "5242880", 10),
+    // When CLOUDINARY_URL is set, images are stored there (needed for serverless hosts).
+    // Otherwise local disk storage is used (local dev / Docker VM).
+    cloudinaryUrl: process.env.CLOUDINARY_URL || "",
   },
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || "900000", 10),
