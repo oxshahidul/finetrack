@@ -218,6 +218,41 @@ export const updateProfile = wrapAsync(async (req, res) => {
   return sendSuccess(res, { user: user.toJSON() }, "Profile updated.");
 });
 
+export const updateAdminCredentials = wrapAsync(async (req, res) => {
+  if (req.user.role !== "admin") throw ApiError.forbidden("Only the super admin can change these credentials.");
+  const { currentPassword, email, password } = req.body;
+  if (!currentPassword) throw ApiError.badRequest("Current password is required.");
+
+  const user = await Teacher.findById(req.user._id).select("+password");
+  if (!user || user.role !== "admin") throw ApiError.notFound("Admin account not found.");
+  if (!(await user.comparePassword(currentPassword))) throw ApiError.unauthorized("Current password is incorrect.");
+
+  const newEmail = email?.trim().toLowerCase();
+  if (newEmail && newEmail !== user.email) {
+    const clash = await Teacher.findOne({ email: newEmail });
+    if (clash) throw ApiError.conflict("Another account already uses this email.");
+    user.email = newEmail;
+  }
+  if (password) {
+    if (String(password).length < 6) throw ApiError.badRequest("New password must be at least 6 characters.");
+    user.password = password; // pre-save hook hashes it
+  }
+  await user.save();
+
+  logActivity({
+    actor: user._id,
+    actorModel: "Teacher",
+    actorName: user.name,
+    action: "admin_credentials_updated",
+    entity: "admin_credentials",
+    details: { emailChanged: Boolean(newEmail && newEmail !== user.email), passwordChanged: Boolean(password) },
+    ipAddress: getClientIp(req),
+    userAgent: req.headers["user-agent"] || "",
+  });
+
+  return sendSuccess(res, { user: user.toJSON() }, "Super admin credentials updated. Please sign in again.");
+});
+
 export const getPublicSettings = wrapAsync(async (req, res) => {
   const s = (await Settings.findOne()) || {};
   return sendSuccess(res, {

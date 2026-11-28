@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { User, Mail, Phone, Building2, Save, Lock, Camera } from "lucide-react";
+import { User, Mail, Phone, Building2, Save, Lock, Camera, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { authService } from "../../services";
@@ -19,6 +19,8 @@ export default function TeacherProfile() {
     designation: user?.designation || "",
   });
   const [passForm, setPassForm] = useState({ currentPassword: "", newPassword: "" });
+  const [adminForm, setAdminForm] = useState({ currentPassword: "", email: "", password: "" });
+  const isAdmin = user?.role === "admin";
 
   const profileMutation = useMutation({
     mutationFn: authService.updateProfile,
@@ -37,6 +39,17 @@ export default function TeacherProfile() {
       setPassForm({ currentPassword: "", newPassword: "" });
     },
     onError: (err) => toast.error(err?.message || "Password change failed"),
+  });
+
+  const adminMutation = useMutation({
+    mutationFn: authService.updateAdminCredentials,
+    onSuccess: (data) => {
+      toast.success("Super admin credentials updated. Please sign in again.", { duration: 6000 });
+      setAdminForm({ currentPassword: "", email: "", password: "" });
+      setUser(data.user);
+      localStorage.setItem("finetrack_user", JSON.stringify(data.user));
+    },
+    onError: (err) => toast.error(err?.message || "Update failed"),
   });
 
   return (
@@ -81,8 +94,12 @@ export default function TeacherProfile() {
                 <Input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} />
               </div>
               <div>
-                <Label>Email (read-only)</Label>
-                <Input value={user?.email} disabled />
+                <Label>Email {isAdmin ? "(editable)" : "(read-only)"}</Label>
+                {isAdmin ? (
+                  <Input type="email" value={adminForm.email || user?.email || ""} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} placeholder="you@example.com" />
+                ) : (
+                  <Input value={user?.email} disabled />
+                )}
               </div>
               <div>
                 <Label>Phone</Label>
@@ -102,12 +119,57 @@ export default function TeacherProfile() {
               </div>
             </div>
             <div className="flex justify-end pt-2">
-              <Button onClick={() => profileMutation.mutate(profile)} disabled={profileMutation.isPending}>
-                {profileMutation.isPending ? <Spinner /> : <><Save className="h-4 w-4" /> Save Changes</>}
+              <Button onClick={() => {
+                if (isAdmin && adminForm.email && adminForm.email.trim().toLowerCase() !== user?.email?.toLowerCase()) {
+                  if (!adminForm.currentPassword) { toast.error("Enter your current password to change email."); return; }
+                  adminMutation.mutate({ currentPassword: adminForm.currentPassword, email: adminForm.email });
+                  return;
+                }
+                profileMutation.mutate(profile);
+              }} disabled={profileMutation.isPending || adminMutation.isPending}>
+                {(profileMutation.isPending || adminMutation.isPending) ? <Spinner /> : <><Save className="h-4 w-4" /> Save Changes</>}
               </Button>
             </div>
           </CardContent>
         </Card>
+
+        {/* Super admin credentials (admin only) */}
+        {isAdmin && (
+          <Card className="lg:col-span-3">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> Super Admin Credentials</CardTitle>
+              <p className="text-xs text-muted-foreground">Change the admin login email and password. Your current password is required.</p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
+                <div>
+                  <Label>Current Password *</Label>
+                  <Input type="password" value={adminForm.currentPassword} onChange={(e) => setAdminForm({ ...adminForm, currentPassword: e.target.value })} />
+                </div>
+                <div>
+                  <Label>New Email</Label>
+                  <Input type="email" value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} placeholder={user?.email} />
+                </div>
+                <div>
+                  <Label>New Password</Label>
+                  <Input type="password" value={adminForm.password} onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} placeholder="Leave blank to keep" />
+                </div>
+              </div>
+              <div className="flex justify-end mt-3">
+                <Button
+                  onClick={() => {
+                    if (!adminForm.currentPassword) { toast.error("Current password is required."); return; }
+                    if (!adminForm.email?.trim() && !adminForm.password) { toast.error("Enter a new email or password."); return; }
+                    adminMutation.mutate(adminForm);
+                  }}
+                  disabled={adminMutation.isPending}
+                >
+                  {adminMutation.isPending ? <Spinner /> : <><ShieldCheck className="h-4 w-4" /> Update Admin Credentials</>}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Change password */}
         <Card className="lg:col-span-3">

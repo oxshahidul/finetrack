@@ -44,6 +44,7 @@ router.post("/auth/reset-password", authLimiter, authCtrl.resetPassword);
 router.use(protect);
 router.get("/auth/me", authCtrl.me);
 router.put("/auth/profile", authCtrl.updateProfile);
+router.put("/auth/admin-credentials", authCtrl.updateAdminCredentials);
 router.put("/auth/change-password", authCtrl.changePassword);
 
 // =================== Student-scoped ===================

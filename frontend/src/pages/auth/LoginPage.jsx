@@ -164,13 +164,6 @@ export default function LoginPage() {
               {submitting ? <Spinner /> : <>Sign In</>}
             </Button>
           </form>
-
-          {/* Demo credentials */}
-          <div className="mt-6 rounded-xl border border-dashed border-border bg-accent/40 p-4 text-xs">
-            <p className="font-semibold mb-1">Demo Credentials</p>
-            <p>👨‍🏫 Teacher: <code className="bg-card px-1 rounded">admin@finetrack.edu</code> / <code className="bg-card px-1 rounded">Admin@123</code></p>
-            <p>🎓 Student: <code className="bg-card px-1 rounded">Student ID</code> / <code className="bg-card px-1 rounded">Bu@1234</code></p>
-          </div>
         </motion.div>
       </div>
     </div>

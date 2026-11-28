@@ -8,6 +8,7 @@ export const authService = {
   resetPassword: (payload) => api.post("/auth/reset-password", payload).then((r) => r.data),
   changePassword: (payload) => api.put("/auth/change-password", payload).then((r) => r.data),
   updateProfile: (payload) => api.put("/auth/profile", payload).then((r) => r.data.data),
+  updateAdminCredentials: (payload) => api.put("/auth/admin-credentials", payload).then((r) => r.data.data),
   publicSettings: () => api.get("/auth/public-settings").then((r) => r.data.data),
 };
 
