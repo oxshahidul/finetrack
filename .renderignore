@@ -1,0 +1,4 @@
+# Render auto-detects a Dockerfile in the repo root and builds the nginx
+# (frontend) image. Backend must be built as a plain Node service instead.
+Dockerfile
+docker-compose.yml
