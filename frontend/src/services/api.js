@@ -1,7 +1,13 @@
 import axios from "axios";
 import toast from "react-hot-toast";
 
-const baseURL = import.meta.env.VITE_API_URL || "/api";
+// Prefer the configured URL. Fallback to the live Render API on Vercel,
+// and to the Vite dev proxy (/api) when running locally.
+const baseURL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://finetrack-backend-qvid.onrender.com/api"
+    : "/api");
 
 export const api = axios.create({
   baseURL,
