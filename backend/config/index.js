@@ -7,6 +7,20 @@ const __dirname = path.dirname(__filename);
 
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
+// Cloudinary parses CLOUDINARY_URL at import time and throws on malformed values.
+// Normalize it here (before any cloudinary import) so bad env values never crash the server.
+const normalizeCloudinaryUrl = () => {
+  let raw = String(process.env.CLOUDINARY_URL || "").trim();
+  raw = raw.replace(/^CLOUDINARY_URL\s*=/i, "").trim();
+  if (!/^cloudinary:\/\/[^:]+:[^@]+@[^\s@]+$/.test(raw)) {
+    delete process.env.CLOUDINARY_URL;
+    return "";
+  }
+  process.env.CLOUDINARY_URL = raw;
+  return raw;
+};
+const cloudinaryUrl = normalizeCloudinaryUrl();
+
 const config = {
   env: process.env.NODE_ENV || "development",
   port: parseInt(process.env.PORT || "5000", 10),
@@ -20,9 +34,8 @@ const config = {
   upload: {
     dir: process.env.UPLOAD_DIR || "uploads",
     maxFileSize: parseInt(process.env.MAX_FILE_SIZE || "5242880", 10),
-    // When CLOUDINARY_URL is set, images are stored there (needed for serverless hosts).
-    // Otherwise local disk storage is used (local dev / Docker VM).
-    cloudinaryUrl: process.env.CLOUDINARY_URL || "",
+    // Set only when normalized CLOUDINARY_URL is valid; otherwise local uploads.
+    cloudinaryUrl,
   },
   rateLimit: {
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || "900000", 10),

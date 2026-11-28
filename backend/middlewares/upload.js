@@ -1,7 +1,6 @@
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { v2 as cloudinary } from "cloudinary";
 import config from "../config/index.js";
 
 const baseDir = path.resolve(config.upload.dir);
@@ -10,9 +9,19 @@ const baseDir = path.resolve(config.upload.dir);
   if (!fs.existsSync(p)) fs.mkdirSync(p, { recursive: true });
 });
 
-// Cloudinary reads CLOUDINARY_URL from the environment automatically.
+// Cloudinary reads CLOUDINARY_URL at import time. config/index.js normalizes it first,
+// then we import the library lazily only when a valid URL exists.
 const cloudEnabled = () => Boolean(config.upload.cloudinaryUrl);
-if (cloudEnabled()) cloudinary.config({ secure: true });
+let cloudinary = null;
+const getCloudinary = async () => {
+  if (!cloudEnabled()) return null;
+  if (!cloudinary) {
+    const mod = await import("cloudinary");
+    cloudinary = mod.v2;
+    cloudinary.config({ secure: true });
+  }
+  return cloudinary;
+};
 
 // ---------- shared file filter / limits ----------
 const fileFilter = (req, file, cb) => {
@@ -55,8 +64,9 @@ export async function storeImage(file, folder = "banners") {
   if (!file) throw new Error("No file provided.");
 
   if (cloudEnabled()) {
+    const client = await getCloudinary();
     const result = await new Promise((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
+      const stream = client.uploader.upload_stream(
         { folder: `finetrack/${folder}`, resource_type: "image" },
         (err, res) => (err ? reject(err) : resolve(res))
       );
@@ -77,8 +87,9 @@ export async function removeImage(url, publicId = "") {
   if (!url) return;
   try {
     if (cloudEnabled() && (publicId || String(url).startsWith("http"))) {
+      const client = await getCloudinary();
       const id = publicId || extractCloudinaryId(url);
-      if (id) await cloudinary.uploader.destroy(id);
+      if (id) await client.uploader.destroy(id);
       return;
     }
     const p = path.resolve(process.cwd(), String(url).replace(/^\/+/, ""));
