@@ -26,7 +26,7 @@ VM-এ (SSH-এর ভেতরে):
 
 ```bash
 sudo apt update && sudo apt install -y git curl
-git clone https://github.com/cseshahidulbd-it/finetrack.git
+git clone https://github.com/oxshahidul/finetrack.git
 cd finetrack
 ```
 
