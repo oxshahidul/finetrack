@@ -8,46 +8,28 @@
   :root{
     --navy:#12224a; --blue:#1e3a8a; --blue2:#2563eb; --sky:#e8f0ff;
     --ink:#172033; --muted:#64748b; --line:#dbe4f3; --white:#fff;
-    --green:#0f9d6e; --amber:#d97706; --red:#dc2626;
+    --amber:#d97706;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
-    background:#0b1225;overflow:hidden;
-  }
+  body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:#0b1225;overflow:hidden}
   .deck{position:relative;width:100vw;height:100vh}
   .slide{
     position:absolute;inset:0;display:none;flex-direction:column;
     padding:54px 72px 70px;background:var(--white);overflow:auto;
   }
   .slide.active{display:flex;animation:slideIn .55s cubic-bezier(.22,.8,.28,1) both}
-  @keyframes slideIn{
-    from{opacity:0;transform:translateX(38px) scale(.985)}
-    to{opacity:1;transform:none}
-  }
-  @keyframes riseIn{
-    from{opacity:0;transform:translateY(18px)}
-    to{opacity:1;transform:none}
-  }
-  @keyframes popIn{
-    0%{opacity:0;transform:scale(.82)}
-    70%{transform:scale(1.04)}
-    100%{opacity:1;transform:scale(1)}
-  }
-  @keyframes pulseSoft{
-    0%,100%{opacity:1}
-    50%{opacity:.35}
-  }
-  .slide.active h1,.slide.active h2,.slide.active > p,.slide.active > ol,.slide.active > ul,.slide.active > table,.slide.active > .grid,.slide.active > .flow{
-    animation:riseIn .5s ease both .08s
-  }
-  .slide.active .card{animation:riseIn .5s ease both}
-  .slide.active .card:nth-child(1){animation-delay:.14s}
-  .slide.active .card:nth-child(2){animation-delay:.22s}
-  .slide.active .card:nth-child(3){animation-delay:.30s}
-  .slide.active .card:nth-child(4){animation-delay:.38s}
-  .slide.active .card:nth-child(5){animation-delay:.46s}
-  .slide.active .card:nth-child(6){animation-delay:.54s}
+  @keyframes slideIn{from{opacity:0;transform:translateX(38px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.82)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+  @keyframes pulseSoft{0%,100%{opacity:1}50%{opacity:.35}}
+  .slide.active h1,.slide.active h2,.slide.active > p,.slide.active > ol,.slide.active > ul,.slide.active > table,.slide.active > .grid,.slide.active > .flow{animation:riseIn .5s ease both .08s}
+  .slide.active .card,.slide.active .member{animation:riseIn .5s ease both}
+  .slide.active .card:nth-child(1),.slide.active .member:nth-child(1){animation-delay:.14s}
+  .slide.active .card:nth-child(2),.slide.active .member:nth-child(2){animation-delay:.22s}
+  .slide.active .card:nth-child(3),.slide.active .member:nth-child(3){animation-delay:.30s}
+  .slide.active .card:nth-child(4),.slide.active .member:nth-child(4){animation-delay:.38s}
+  .slide.active .card:nth-child(5),.slide.active .member:nth-child(5){animation-delay:.46s}
+  .slide.active .card:nth-child(6),.slide.active .member:nth-child(6){animation-delay:.54s}
   .slide.active li{animation:riseIn .42s ease both}
   .slide.active li:nth-child(1){animation-delay:.16s}
   .slide.active li:nth-child(2){animation-delay:.24s}
@@ -67,7 +49,6 @@
   .slide.active .flow .box:nth-child(5){animation-delay:.40s}
   .slide.active .flow .box:nth-child(7){animation-delay:.54s}
   .slide.active .flow .arrow{animation:pulseSoft 1.6s ease-in-out infinite .6s}
-  .slide.active .logo{animation:popIn .7s cubic-bezier(.2,.9,.3,1.3) both .1s}
   .slide.active .tag{animation:popIn .4s ease both}
   .slide.active .tag:nth-child(1){animation-delay:.20s}
   .slide.active .tag:nth-child(2){animation-delay:.28s}
@@ -75,13 +56,62 @@
   .slide.active .tag:nth-child(4){animation-delay:.44s}
   .nav button{transition:transform .15s ease,background .2s ease}
   .nav button:hover{transform:translateY(-2px)}
-  @media (prefers-reduced-motion: reduce){
-    .slide.active,.slide.active *{animation:none!important;transition:none!important}
+  @media (prefers-reduced-motion: reduce){.slide.active,.slide.active *{animation:none!important;transition:none!important}}
+  .slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:linear-gradient(180deg,var(--blue),var(--blue2))}
+
+  /* ---- classic university theme (slides 1-4) ---- */
+  .slide.premium{background:radial-gradient(circle at 62% 38%,#fff 0%,#eef4ff 42%,#a9c8ff 100%)}
+  .slide.premium::before{display:none}
+  .ribbon{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .ribbon .dark{position:absolute;top:0;bottom:0;left:0;right:0;background:#3b3b3b;
+    clip-path:polygon(90px 0, 168px 0, 112px 34%, 475px 100%, 356px 100%, 54px 34%)}
+  .ribbon .blue{position:absolute;top:0;bottom:0;left:0;right:0;background:#4a67b5;
+    clip-path:polygon(112px 0, 168px 0, 128px 34%, 452px 100%, 388px 100%, 82px 34%)}
+  .ribbon .shine{position:absolute;top:0;bottom:0;left:0;right:0;background:#fff;
+    clip-path:polygon(168px 0, 173px 0, 133px 34%, 458px 100%, 452px 100%, 128px 34%)}
+  .reflect{position:relative;display:inline-block}
+  .reflect::after{
+    content:attr(data-text);position:absolute;left:0;top:100%;width:100%;
+    transform:scaleY(-1);transform-origin:top;opacity:.22;pointer-events:none;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 58%);
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,.85),transparent 58%);
   }
-  .slide::before{
-    content:"";position:absolute;left:0;top:0;bottom:0;width:12px;
-    background:linear-gradient(180deg,var(--blue),var(--blue2));
+  .slide.premium h1,.slide.premium h2,.slide.premium h3{text-align:center;color:#18181b;text-shadow:1px 1px 0 #fff,2px 2px 3px rgba(0,0,0,.28)}
+  .welcome{align-self:center;text-align:center;margin:auto 0 auto 90px}
+  .welcome h1{font-size:58px;letter-spacing:3px;text-transform:uppercase;color:#18213a}
+  .red-title{color:#e11d1d!important;font-size:49px;font-weight:800;text-transform:uppercase;letter-spacing:0;border-bottom:5px solid #e11d1d;display:inline-block;padding-bottom:4px;white-space:nowrap}
+  .dept{font-size:22px;font-weight:700;text-align:center;color:#263248;text-shadow:1px 1px 2px rgba(0,0,0,.35)}
+  .cap{font-size:38px;text-align:center;margin-top:8px}
+  .blue-title{color:#172554;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;font-size:34px;font-weight:700}
+  .proj-blue{color:#1d4ed8;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;font-size:30px;font-weight:700;text-align:center;margin-top:8px}
+  .meta-list{list-style:none;margin:18px auto 0;text-align:center;font-size:20px;font-weight:700;color:#1f2937;text-shadow:1px 1px 2px rgba(0,0,0,.25)}
+  .meta-list li{margin-bottom:8px}
+  .meta-list li::before{content:"➢ ";color:#111}
+  .supervisor{align-self:center;text-align:center;margin:auto 0 auto 90px}
+  .supervisor h2{font-size:44px;text-decoration:underline;text-underline-offset:6px;margin-bottom:20px}
+  .photo{
+    width:160px;height:160px;border-radius:22px;margin:0 auto 14px;overflow:hidden;position:relative;
+    border:5px solid #dff3ff;box-shadow:0 0 0 6px #6fb7e8,0 10px 30px rgba(0,0,0,.25);background:#fff
   }
+  .photo .initials{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:800;color:#4a67b5;background:#eaf2ff}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .supervisor .name{font-size:26px;font-weight:800;text-shadow:1px 1px 2px rgba(0,0,0,.3)}
+  .supervisor .role{font-size:22px;font-weight:700;margin-top:4px}
+  .supervisor .addr{font-size:18px;margin-top:8px;line-height:1.5}
+  .presented{align-self:stretch;margin-top:0}
+  .presented h2{font-size:44px;text-decoration:underline;text-underline-offset:6px;margin-bottom:14px}
+  .member-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 24px;margin-left:90px}
+  .member{text-align:center;background:transparent!important;border:none!important;box-shadow:none!important}
+  .member .photo{width:105px;height:105px;border-radius:14px;border:3px solid #dff3ff;box-shadow:0 0 0 3px #6fb7e8}
+  .member .mname{font-size:14px;font-weight:800;margin-top:5px;text-shadow:1px 1px 2px rgba(0,0,0,.25)}
+  .member .mid{font-size:13px;font-weight:700}
+  @media (min-height:800px){
+    .member .photo{width:165px;height:165px;border-radius:20px}
+    .member .mname{font-size:19px;margin-top:8px}
+    .member .mid{font-size:17px}
+  }
+
+  /* ---- normal content slides ---- */
   h1{font-size:46px;line-height:1.15;color:var(--navy);margin-bottom:14px}
   h2{font-size:34px;color:var(--navy);margin-bottom:22px}
   h2 .kicker{display:block;font-size:14px;letter-spacing:2px;color:var(--blue2);text-transform:uppercase;margin-bottom:8px}
@@ -91,16 +121,14 @@
   .grid{display:grid;gap:18px}
   .g2{grid-template-columns:1fr 1fr}
   .g3{grid-template-columns:repeat(3,1fr)}
-  .card{
-    border:1px solid var(--line);border-radius:14px;padding:18px 20px;
-    background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 6px 18px rgba(20,40,90,.06)
-  }
+  .g4{grid-template-columns:repeat(4,1fr);gap:12px}
+  .overview .card{padding:12px 14px}
+  .overview .card b{font-size:15px;margin-bottom:4px}
+  .overview .card span{font-size:13px;line-height:1.4}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 6px 18px rgba(20,40,90,.06)}
   .card b{color:var(--blue);font-size:17px;display:block;margin-bottom:6px}
   .card span{font-size:15px;color:var(--muted);line-height:1.5}
-  .tag{
-    display:inline-block;background:var(--sky);color:var(--blue);border-radius:999px;
-    padding:5px 13px;font-size:13px;font-weight:600;margin:3px 5px 3px 0
-  }
+  .tag{display:inline-block;background:var(--sky);color:var(--blue);border-radius:999px;padding:5px 13px;font-size:13px;font-weight:600;margin:3px 5px 3px 0}
   table{width:100%;border-collapse:collapse;font-size:17px;margin-top:8px}
   th{background:var(--navy);color:#fff;text-align:left;padding:11px 13px;font-size:15px}
   td{padding:10px 13px;border-bottom:1px solid var(--line)}
@@ -108,94 +136,162 @@
   .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
   .flow .box{background:var(--sky);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-weight:600;font-size:16px;color:var(--navy)}
   .flow .arrow{font-size:24px;color:var(--blue2);font-weight:700}
-  .hero{
-    background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;justify-content:center;
-  }
-  .hero h1{color:#fff;font-size:58px}
-  .hero p{color:#dbe8ff;font-size:22px}
-  .hero .logo{
-    width:84px;height:84px;border-radius:18px;background:#fff;display:flex;align-items:center;
-    justify-content:center;font-weight:900;color:var(--blue);font-size:30px;margin-bottom:26px;
-    box-shadow:0 8px 24px rgba(0,0,0,.25)
-  }
+  .hero{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;justify-content:center}
+  .hero h1{color:#fff;font-size:56px}
   .hero .meta{margin-top:28px;color:#bfd3ff;font-size:17px}
-  .notes{
-    display:none;margin-top:auto;background:#fff8e8;border-left:5px solid var(--amber);
-    border-radius:10px;padding:14px 18px;font-size:15px;color:#6b4b12;line-height:1.5
-  }
+  .notes{display:none;margin-top:auto;background:#fff8e8;border-left:5px solid var(--amber);border-radius:10px;padding:14px 18px;font-size:15px;color:#6b4b12;line-height:1.5}
   body.show-notes .notes{display:block}
-  .foot{
-    position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;
-    font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px
-  }
+  .foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
   .hero .foot{color:#bfd3ff;border-color:rgba(255,255,255,.25)}
-  .nav{
-    position:fixed;right:20px;bottom:18px;display:flex;gap:8px;z-index:50
-  }
-  .nav button{
-    border:none;border-radius:9px;background:var(--navy);color:#fff;font-size:15px;
-    padding:9px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)
-  }
+  .nav{position:fixed;right:20px;bottom:18px;display:flex;gap:8px;z-index:50}
+  .nav button{border:none;border-radius:9px;background:var(--navy);color:#fff;font-size:15px;padding:9px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .nav button:hover{background:var(--blue2)}
   .progress{position:fixed;left:0;top:0;height:5px;background:var(--blue2);z-index:60;transition:width .25s}
-  .hint{position:fixed;right:20px;bottom:66px;color:#9fb3d9;font-size:12px;z-index:50;text-align:right}
-  @media print{
-    body{overflow:visible;background:#fff}
-    .slide{display:flex!important;position:relative;page-break-after:always;height:100vh}
-    .nav,.hint,.progress{display:none}
-    .notes{display:none}
-  }
+  .hint{position:fixed;right:20px;top:12px;color:#c9d8f5;font-size:12px;z-index:50;text-align:right;background:rgba(11,18,37,.7);padding:5px 10px;border-radius:6px}
+  @media print{body{overflow:visible;background:#fff}.slide{display:flex!important;position:relative;page-break-after:always;height:100vh}.nav,.hint,.progress{display:none}.notes{display:none}}
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
 <div class="deck" id="deck">
 
-  <!-- 1 -->
-  <section class="slide hero active">
-    <div class="logo">FT</div>
-    <h1>FineTrack</h1>
-    <p>Student Penalty &amp; Attendance Management System</p>
-    <p style="font-size:18px;margin-top:14px">Bangladesh University · Department of Computer Science &amp; Engineering</p>
-    <div class="meta">Presented by: Md. Shahidul Islam &nbsp;|&nbsp; December 2026</div>
-    <aside class="notes">Open with: this is a complete penalty-tracking system for my college — attendance, fines, payments and student login in one place.</aside>
+  <!-- 1 : Welcome -->
+  <section class="slide premium active">
+    <div class="ribbon"><div class="dark"></div><div class="blue"></div><div class="shine"></div></div>
+    <div class="welcome">
+      <h1 class="reflect" data-text="WELCOME TO OUR PRESENTATION">WELCOME TO OUR PRESENTATION</h1>
+    </div>
+    <aside class="notes">Start with a smile: Welcome everyone, sir. Today we are presenting our project FineTrack.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>1</span></div>
   </section>
 
-  <!-- 2 -->
-  <section class="slide">
-    <h2><span class="kicker">Slide 2</span>The Problem</h2>
-    <div class="grid g2">
-      <div class="card"><b>Manual tracking</b><span>Attendance, class misses, lab misses and presentation fees are kept in separate registers.</span></div>
-      <div class="card"><b>Human error</b><span>Finding out how many chocolates, kacchis, ducks or taka a student owes is difficult.</span></div>
-      <div class="card"><b>No student view</b><span>Students cannot see their own penalties or payment status; everything depends on the teacher.</span></div>
-      <div class="card"><b>No single source</b><span>Data is scattered across Excel sheets, paper and messages — reports take a long time.</span></div>
+  <!-- 2 : University title -->
+  <section class="slide premium">
+    <div class="ribbon"><div class="dark"></div><div class="blue"></div><div class="shine"></div></div>
+    <div style="margin-left:210px;margin-top:6px">
+      <h1 class="red-title">BANGLADESH UNIVERSITY</h1>
+      <p class="dept">Department of Computer Science &amp; Engineering</p>
+      <p class="cap">🎓 <span class="blue-title">Project Title</span></p>
+      <p class="proj-blue">Students Penalty Management System</p>
+      <ul class="meta-list">
+        <li>Group — 6 Members</li>
+        <li>Fall Semester: 2026</li>
+        <li>Batch: 67 (Evening)</li>
+      </ul>
     </div>
-    <aside class="notes">Motivation: one teacher handling 67 students manually is the core problem this system solves.</aside>
+    <aside class="notes">This slide is the cover: university, department, project title, group size, semester and batch.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>2</span></div>
   </section>
 
-  <!-- 3 -->
+  <!-- 3 : Supervisor -->
+  <section class="slide premium">
+    <div class="ribbon"><div class="dark"></div><div class="blue"></div><div class="shine"></div></div>
+    <div class="supervisor">
+      <h2>Our Supervisor</h2>
+      <div class="photo">
+        <span class="initials">MR</span>
+        <img src="photos/supervisor.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="Supervisor" />
+      </div>
+      <p class="name">MD. RIFAT-UZ-ZAMAN</p>
+      <p class="role">Coordinator</p>
+      <p class="addr">Department of Computer Science and Engineering<br />Bangladesh University</p>
+    </div>
+    <aside class="notes">Introduce the supervisor. To add the real photo, put supervisor.jpg inside the presentation/photos folder.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>3</span></div>
+  </section>
+
+  <!-- 4 : Presented by -->
+  <section class="slide premium">
+    <div class="ribbon"><div class="dark"></div><div class="blue"></div><div class="shine"></div></div>
+    <div class="presented">
+      <h2>Presented By</h2>
+      <div class="member-grid">
+        <div class="member">
+          <div class="photo"><span class="initials">MS</span><img src="photos/member1.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">Md. SHAHDUL ISLAM</p><p class="mid">ID: 202331067062</p>
+        </div>
+        <div class="member">
+          <div class="photo"><span class="initials">JH</span><img src="photos/member2.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">JOYDEB HALDER</p><p class="mid">ID: 202331067068</p>
+        </div>
+        <div class="member">
+          <div class="photo"><span class="initials">MT</span><img src="photos/member3.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">MD SHAFIKULLA TALUKDER</p><p class="mid">ID: 202331067008</p>
+        </div>
+        <div class="member">
+          <div class="photo"><span class="initials">SI</span><img src="photos/member4.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">SHAHANUR ISLAM</p><p class="mid">ID: 202331067064</p>
+        </div>
+        <div class="member">
+          <div class="photo"><span class="initials">SI</span><img src="photos/member5.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">SHAHANUR ISLAM</p><p class="mid">ID: 202331067064</p>
+        </div>
+        <div class="member">
+          <div class="photo"><span class="initials">AM</span><img src="photos/member6.jpg" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'" alt="" /></div>
+          <p class="mname">MD. ABDULLAH AL MAMUN</p><p class="mid">ID: 202331067156</p>
+        </div>
+      </div>
+    </div>
+    <aside class="notes">Name the six members. Note: the fifth name in the reference image is a duplicate of the fourth — correct it if needed.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>4</span></div>
+  </section>
+
+  <!-- 5 : Overview -->
   <section class="slide">
-    <h2><span class="kicker">Slide 3</span>Objectives &amp; Scope</h2>
+    <h2><span class="kicker">Slide 5</span>Presentation Overview</h2>
+    <div class="grid g4 overview">
+      <div class="card"><b>01 · The Problem</b><span>Manual tracking, human error, no student view.</span></div>
+      <div class="card"><b>02 · Objectives</b><span>Scope, attendance, auto penalties, student login.</span></div>
+      <div class="card"><b>03 · Solution</b><span>Draft-first workflow and role-based access.</span></div>
+      <div class="card"><b>04 · Users &amp; Roles</b><span>Admin, Teacher and Student.</span></div>
+      <div class="card"><b>05 · Core Features</b><span>Attendance, penalties, payments, students, notices, settings.</span></div>
+      <div class="card"><b>06 · Penalty Mapping</b><span>Chocolate, Kacchi, Lab ৳2,666.66, Presentation ৳200, Ducks.</span></div>
+      <div class="card"><b>07 · Architecture</b><span>React → Vercel → Render → MongoDB Atlas + Cloudinary.</span></div>
+      <div class="card"><b>08 · Technology Stack</b><span>Frontend, backend, database, hosting and tools.</span></div>
+      <div class="card"><b>09 · Data Model</b><span>Collections and preserved relations.</span></div>
+      <div class="card"><b>10 · Live Demo</b><span>Five steps from login to confirming attendance.</span></div>
+      <div class="card"><b>11 · Challenges</b><span>Real bugs fixed during development and deployment.</span></div>
+      <div class="card"><b>12 · Future Scope</b><span>Notifications, payments, mobile app, analytics.</span></div>
+      <div class="card"><b>13 · Thank You</b><span>Questions and suggestions.</span></div>
+    </div>
+    <aside class="notes">This is the roadmap of the whole talk — quickly name all sections, then say we will start with the problem.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>5</span></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <h2><span class="kicker">Slide 6</span>The Problem</h2>
+    <div class="grid g2">
+      <div class="card"><b>Manual tracking</b><span>Attendance, class misses, lab misses and presentation fees are kept in separate registers.</span></div>
+      <div class="card"><b>Human error</b><span>Finding how many chocolates, kacchis, ducks or taka a student owes is difficult.</span></div>
+      <div class="card"><b>No student view</b><span>Students cannot see their own penalties or payment status; everything depends on the teacher.</span></div>
+      <div class="card"><b>No single source</b><span>Data is scattered across Excel, paper and messages — reports take a long time.</span></div>
+    </div>
+    <aside class="notes">Motivation: one teacher handling 67 students manually is the core problem.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>6</span></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <h2><span class="kicker">Slide 7</span>Objectives &amp; Scope</h2>
     <ol>
-      <li>Digital attendance marking — <b>Present / Absent</b> and <b>A+</b> for every sheet type (class, class test, lab, presentation).</li>
+      <li>Digital attendance marking — <b>Present / Absent</b> and <b>A+</b> for class, class test, lab and presentation.</li>
       <li>Automatic penalty generation from confirmed attendance — no manual entry.</li>
-      <li>Students get their own login to view penalties, payments and notices.</li>
-      <li>Admin-managed master data (department, semester, batch, subject, course) and login slideshow.</li>
-      <li>Excel bulk import/export, reports, analytics and audit log.</li>
+      <li>Students get their own login for penalties, payments and notices.</li>
+      <li>Admin-managed dropdown data and the login slideshow.</li>
+      <li>Excel import/export, reports, analytics and audit log.</li>
     </ol>
     <div style="margin-top:20px">
       <span class="tag">CSE-67 … CSE-75</span><span class="tag">Semester 1–10</span>
       <span class="tag">BDT (৳)</span><span class="tag">67 Students imported</span>
     </div>
-    <aside class="notes">Scope: from student import through attendance, penalties, payments and reports — the full lifecycle.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>3</span></div>
+    <aside class="notes">Scope: student import through attendance, penalties, payments and reports — the full lifecycle.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>7</span></div>
   </section>
 
-  <!-- 4 -->
+  <!-- 8 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 4</span>Solution Overview</h2>
+    <h2><span class="kicker">Slide 8</span>Solution Overview</h2>
     <div class="flow">
       <div class="box">Admin / Teacher</div><span class="arrow">→</span>
       <div class="box">Mark Attendance</div><span class="arrow">→</span>
@@ -204,17 +300,17 @@
       <div class="box">Student sees it</div>
     </div>
     <div class="grid g3" style="margin-top:24px">
-      <div class="card"><b>Draft first</b><span>Sheet is saved as a draft. Penalties are created only on confirm; deleting a confirmed sheet reverses them.</span></div>
-      <div class="card"><b>Role based</b><span>Admin, Teacher and Student — three separate access levels.</span></div>
-      <div class="card"><b>Live</b><span>Publicly hosted on Vercel + Render + MongoDB Atlas + Cloudinary.</span></div>
+      <div class="card"><b>Draft first</b><span>Saved as a draft; penalties only on confirm; deleting a confirmed sheet reverses them.</span></div>
+      <div class="card"><b>Role based</b><span>Admin, Teacher and Student — three access levels.</span></div>
+      <div class="card"><b>Live</b><span>Vercel + Render + MongoDB Atlas + Cloudinary.</span></div>
     </div>
-    <aside class="notes">Key point: penalties are automatic, but nothing happens until the sheet is confirmed — that is the safety mechanism.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>4</span></div>
+    <aside class="notes">Key point: penalties are automatic, but nothing happens until confirm — the safety mechanism.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>8</span></div>
   </section>
 
-  <!-- 5 -->
+  <!-- 9 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 5</span>Users &amp; Roles</h2>
+    <h2><span class="kicker">Slide 9</span>Users &amp; Roles</h2>
     <table>
       <tr><th>Role</th><th>Login</th><th>What they can do</th></tr>
       <tr><td><b>Admin (Super Admin)</b></td><td>Own email + password</td><td>Everything + manage teachers, dropdown options, login slides, own credentials</td></tr>
@@ -222,28 +318,28 @@
       <tr><td><b>Student</b></td><td>Student ID + <b>Bu@1234</b></td><td>Own dashboard, penalties, payments, notices, receipts</td></tr>
     </table>
     <p style="margin-top:18px;color:var(--muted);font-size:16px">No demo credentials are shown on the login page — production safe.</p>
-    <aside class="notes">The admin can change their own email and password from the My Profile page. Students log in with ID and the default password Bu@1234.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>5</span></div>
+    <aside class="notes">The admin can change their email and password from My Profile. Students use ID + Bu@1234.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>9</span></div>
   </section>
 
-  <!-- 6 -->
+  <!-- 10 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 6</span>Core Features</h2>
+    <h2><span class="kicker">Slide 10</span>Core Features</h2>
     <div class="grid g3">
-      <div class="card"><b>Attendance</b><span>Excel-like grid, per-student Present/Absent dropdown, A+ star, draft → confirm workflow.</span></div>
-      <div class="card"><b>Penalties</b><span>Pre-defined and custom rules, bulk assign to many students, auto-calculated totals.</span></div>
-      <div class="card"><b>Payments</b><span>Partial/full payments, PDF receipts, automatic balance recomputation.</span></div>
-      <div class="card"><b>Students</b><span>Auto email/password, Excel template and import, filters, bulk delete.</span></div>
-      <div class="card"><b>Notices</b><span>Audience-based notices plus a Delete All option for admin and teachers.</span></div>
-      <div class="card"><b>Settings</b><span>Institution, currency, penalty rules, theme and login slideshow manager.</span></div>
+      <div class="card"><b>Attendance</b><span>Excel-like grid, Present/Absent dropdown, A+ star, draft → confirm.</span></div>
+      <div class="card"><b>Penalties</b><span>Pre-defined and custom rules, bulk assign, auto totals.</span></div>
+      <div class="card"><b>Payments</b><span>Partial/full payments, PDF receipts, balance recomputation.</span></div>
+      <div class="card"><b>Students</b><span>Auto email/password, Excel import, filters, bulk delete.</span></div>
+      <div class="card"><b>Notices</b><span>Audience-based notices and Delete All for admin/teachers.</span></div>
+      <div class="card"><b>Settings</b><span>Institution, currency, rules, theme and login slides.</span></div>
     </div>
-    <aside class="notes">Name all six features here; the next slide explains the penalty rules in detail.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>6</span></div>
+    <aside class="notes">Name all six features; the next slide explains the penalty rules.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>10</span></div>
   </section>
 
-  <!-- 7 -->
+  <!-- 11 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 7</span>Attendance → Penalty Mapping</h2>
+    <h2><span class="kicker">Slide 11</span>Attendance → Penalty Mapping</h2>
     <table>
       <tr><th>Sheet type / Mark</th><th>Generated item</th><th>Default value</th></tr>
       <tr><td>Class — Absent</td><td>Class Miss (Chocolate)</td><td>1</td></tr>
@@ -252,14 +348,14 @@
       <tr><td>Presentation — Absent</td><td>Presentation Fee (compulsory)</td><td>৳200</td></tr>
       <tr><td>A+ star tick</td><td>Ducks</td><td>2</td></tr>
     </table>
-    <p style="margin-top:16px"><b>Draft-first:</b> marks can be corrected; penalties are inserted only on confirm; voiding a sheet reverses penalties and recomputes balances.</p>
-    <aside class="notes">Point out that the presentation fee of ৳200 is compulsory, and the A+ star is an award, not a penalty.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>7</span></div>
+    <p style="margin-top:16px"><b>Draft-first:</b> marks can be corrected; penalties are inserted only on confirm; voiding reverses them and recomputes balances.</p>
+    <aside class="notes">Presentation fee ৳200 is compulsory. The A+ star is an award, not a penalty.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>11</span></div>
   </section>
 
-  <!-- 8 -->
+  <!-- 12 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 8</span>Technical Architecture</h2>
+    <h2><span class="kicker">Slide 12</span>Technical Architecture</h2>
     <div class="flow">
       <div class="box">Browser (React SPA)</div><span class="arrow">→</span>
       <div class="box">Vercel (Frontend)</div><span class="arrow">→</span>
@@ -267,18 +363,18 @@
       <div class="box">MongoDB Atlas</div>
     </div>
     <div class="grid g2" style="margin-top:22px">
-      <div class="card"><b>Image storage</b><span>Cloudinary stores login slides and banners. Remote URLs replace local files, so it works on serverless hosts.</span></div>
-      <div class="card"><b>Code &amp; deployment</b><span>Push to the GitHub main branch → Vercel auto-deploys; Render uses manual or blueprint sync.</span></div>
-      <div class="card"><b>Security</b><span>JWT (7 days), bcrypt (12 rounds), role-based access, Helmet, CORS, rate limiting.</span></div>
+      <div class="card"><b>Image storage</b><span>Cloudinary stores login slides and banners as remote URLs — serverless safe.</span></div>
+      <div class="card"><b>Code &amp; deployment</b><span>Push to GitHub main → Vercel auto-deploys; Render uses manual/blueprint sync.</span></div>
+      <div class="card"><b>Security</b><span>JWT (7 days), bcrypt (12 rounds), RBAC, Helmet, CORS, rate limiting.</span></div>
       <div class="card"><b>Live URL</b><span>https://finetrack-fawn.vercel.app</span></div>
     </div>
-    <aside class="notes">Explain the diagram in one line: frontend, backend and database are separate — that is why the whole stack fits in free tiers.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>8</span></div>
+    <aside class="notes">One line: frontend, backend and database are separate — that is why everything fits in free tiers.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>12</span></div>
   </section>
 
-  <!-- 9 -->
+  <!-- 13 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 9</span>Technology Stack</h2>
+    <h2><span class="kicker">Slide 13</span>Technology Stack</h2>
     <table>
       <tr><th>Layer</th><th>Technologies</th></tr>
       <tr><td>Frontend</td><td>React 18, Vite 5, JavaScript (ES6+), JSX, Tailwind CSS, React Router, TanStack Query, Axios, React Hook Form, Framer Motion, Recharts</td></tr>
@@ -288,12 +384,12 @@
       <tr><td>Tools</td><td>Git, npm, PowerShell, curl, Docker (optional), UptimeRobot</td></tr>
     </table>
     <aside class="notes">Both frontend and backend are JavaScript — a full-stack JavaScript project.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>9</span></div>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>13</span></div>
   </section>
 
-  <!-- 10 -->
+  <!-- 14 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 10</span>Data Model (Collections)</h2>
+    <h2><span class="kicker">Slide 14</span>Data Model (Collections)</h2>
     <div class="grid g3">
       <div class="card"><b>students</b><span>ID, email, batch, semester, roll and summary (chocolate, kacchi, duck, due, paid).</span></div>
       <div class="card"><b>teachers</b><span>Admin/teacher accounts, role and active status.</span></div>
@@ -303,13 +399,13 @@
       <div class="card"><b>notices / masters / banners</b><span>Notice audience, dropdown options and login slide images.</span></div>
     </div>
     <p style="margin-top:18px;color:var(--muted)">All IDs were preserved during the local → Atlas migration, so relations stayed intact.</p>
-    <aside class="notes">The student summary is pre-computed; a recompute service updates it whenever penalties or payments change.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>10</span></div>
+    <aside class="notes">The student summary is pre-computed; a recompute service updates it when penalties or payments change.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>14</span></div>
   </section>
 
-  <!-- 11 -->
+  <!-- 15 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 11</span>Live Demo — What to Show</h2>
+    <h2><span class="kicker">Slide 15</span>Live Demo — What to Show</h2>
     <ol>
       <li>Open <b>https://finetrack-fawn.vercel.app</b> — full-bleed university slide and login form.</li>
       <li>Log in as a <b>Student</b> with ID + <b>Bu@1234</b> → dashboard.</li>
@@ -317,45 +413,44 @@
       <li>Settings → Login Slides → add / hide / reorder a slide (Cloudinary upload).</li>
       <li>Notices → Delete All → confirmation dialog.</li>
     </ol>
-    <aside class="notes">If time is short, show steps 1, 2 and 3; just mention 4 and 5. The first load may take ~20 seconds because Render free plan sleeps.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>11</span></div>
+    <aside class="notes">If time is short, show steps 1–3; just mention 4 and 5. First load may take ~20 s on the Render free plan.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>15</span></div>
   </section>
 
-  <!-- 12 -->
+  <!-- 16 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 12</span>Challenges &amp; Learnings</h2>
+    <h2><span class="kicker">Slide 16</span>Challenges &amp; Learnings</h2>
     <div class="grid g2">
-      <div class="card"><b>Excel auto-hyperlink</b><span>The cell "Bu@1234" became a hyperlink object, so passwords were hashed as "[object Object]". Fixed by normalizing cell values.</span></div>
-      <div class="card"><b>CORS &amp; cookies</b><span>Vercel and Render use different domains — CLIENT_URL must be the exact URL; production cookies use sameSite=none and secure.</span></div>
-      <div class="card"><b>Render Shell limit</b><span>The free plan has no Shell — the banner seed script was run from the local PC against Atlas and Cloudinary instead.</span></div>
-      <div class="card"><b>Render auto-detect</b><span>A root Dockerfile made Render build the nginx image and fail — fixed by renaming it and using render.yaml blueprint.</span></div>
+      <div class="card"><b>Excel auto-hyperlink</b><span>"Bu@1234" became a hyperlink object, so passwords were hashed as "[object Object]". Fixed by normalizing cell values.</span></div>
+      <div class="card"><b>CORS &amp; cookies</b><span>Vercel and Render use different domains — CLIENT_URL must be exact; production cookies use sameSite=none and secure.</span></div>
+      <div class="card"><b>Render Shell limit</b><span>Free plan has no Shell — the banner seed was run from the local PC against Atlas and Cloudinary.</span></div>
+      <div class="card"><b>Render auto-detect</b><span>A root Dockerfile made Render build nginx and fail — fixed by renaming it and using render.yaml.</span></div>
     </div>
-    <aside class="notes">These examples show real debugging and problem-solving experience — good points to mention to the teacher.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>12</span></div>
+    <aside class="notes">These show real debugging and deployment experience — good points for the teacher.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>16</span></div>
   </section>
 
-  <!-- 13 -->
+  <!-- 17 -->
   <section class="slide">
-    <h2><span class="kicker">Slide 13</span>Future Scope</h2>
+    <h2><span class="kicker">Slide 17</span>Future Scope</h2>
     <ul>
       <li>Semester-wise fee structure with automated dues and reminders.</li>
-      <li>SMS/email notification whenever a penalty is added or a payment is made.</li>
-      <li>Online payment gateway integration (SSLCommerz / Stripe).</li>
+      <li>SMS/email notification when a penalty is added or payment is made.</li>
+      <li>Online payment gateway (SSLCommerz / Stripe).</li>
       <li>Mobile app for students (React Native / Flutter).</li>
       <li>Advanced analytics — department and semester trends with predictions.</li>
     </ul>
-    <aside class="notes">Mention two or three future ideas; the rest are visible on the slide.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>13</span></div>
+    <aside class="notes">Mention two or three ideas; the rest are on the slide.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>17</span></div>
   </section>
 
-  <!-- 14 -->
+  <!-- 18 -->
   <section class="slide hero">
-    <div class="logo" style="font-size:26px">✓</div>
     <h1>Thank You</h1>
-    <p>Questions &amp; Suggestions are welcome</p>
+    <p style="font-size:22px;color:#dbe8ff">Questions &amp; Suggestions are welcome</p>
     <div class="meta">Live: https://finetrack-fawn.vercel.app &nbsp;|&nbsp; FineTrack · 2026</div>
-    <aside class="notes">Close with: Sir, please share any suggestions you may have.</aside>
-    <div class="foot"><span>FineTrack · Final Presentation</span><span>14</span></div>
+    <aside class="notes">Close with: Sir, please share any suggestions.</aside>
+    <div class="foot"><span>FineTrack · Final Presentation</span><span>18</span></div>
   </section>
 
 </div>
