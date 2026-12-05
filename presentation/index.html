@@ -38,7 +38,6 @@
     0%,100%{opacity:1}
     50%{opacity:.35}
   }
-  /* staggered reveals inside the active slide */
   .slide.active h1,.slide.active h2,.slide.active > p,.slide.active > ol,.slide.active > ul,.slide.active > table,.slide.active > .grid,.slide.active > .flow{
     animation:riseIn .5s ease both .08s
   }
@@ -83,7 +82,7 @@
     content:"";position:absolute;left:0;top:0;bottom:0;width:12px;
     background:linear-gradient(180deg,var(--blue),var(--blue2));
   }
-  h1{font-size:46px;line-height:1.12;color:var(--navy);margin-bottom:14px}
+  h1{font-size:46px;line-height:1.15;color:var(--navy);margin-bottom:14px}
   h2{font-size:34px;color:var(--navy);margin-bottom:22px}
   h2 .kicker{display:block;font-size:14px;letter-spacing:2px;color:var(--blue2);text-transform:uppercase;margin-bottom:8px}
   p,li{font-size:19px;line-height:1.55}
@@ -97,13 +96,11 @@
     background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 6px 18px rgba(20,40,90,.06)
   }
   .card b{color:var(--blue);font-size:17px;display:block;margin-bottom:6px}
-  .card span{font-size:15px;color:var(--muted)}
+  .card span{font-size:15px;color:var(--muted);line-height:1.5}
   .tag{
     display:inline-block;background:var(--sky);color:var(--blue);border-radius:999px;
     padding:5px 13px;font-size:13px;font-weight:600;margin:3px 5px 3px 0
   }
-  .big{font-size:26px;font-weight:700;color:var(--navy)}
-  .num{font-size:40px;font-weight:800;color:var(--blue2)}
   table{width:100%;border-collapse:collapse;font-size:17px;margin-top:8px}
   th{background:var(--navy);color:#fff;text-align:left;padding:11px 13px;font-size:15px}
   td{padding:10px 13px;border-bottom:1px solid var(--line)}
@@ -131,6 +128,7 @@
     position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;
     font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px
   }
+  .hero .foot{color:#bfd3ff;border-color:rgba(255,255,255,.25)}
   .nav{
     position:fixed;right:20px;bottom:18px;display:flex;gap:8px;z-index:50
   }
@@ -140,7 +138,6 @@
   }
   .nav button:hover{background:var(--blue2)}
   .progress{position:fixed;left:0;top:0;height:5px;background:var(--blue2);z-index:60;transition:width .25s}
-  .hero .foot{color:#bfd3ff;border-color:rgba(255,255,255,.25)}
   .hint{position:fixed;right:20px;bottom:66px;color:#9fb3d9;font-size:12px;z-index:50;text-align:right}
   @media print{
     body{overflow:visible;background:#fff}
@@ -159,9 +156,9 @@
     <div class="logo">FT</div>
     <h1>FineTrack</h1>
     <p>Student Penalty &amp; Attendance Management System</p>
-    <p style="font-size:18px;margin-top:14px">Bangladesh University · Department of CSE</p>
+    <p style="font-size:18px;margin-top:14px">Bangladesh University · Department of Computer Science &amp; Engineering</p>
     <div class="meta">Presented by: Md. Shahidul Islam &nbsp;|&nbsp; December 2026</div>
-    <aside class="notes">Sir-ke bolun: “Eto projekti amar college-er penalty tracking system — attendance theke shuru kore fine, payment, student login sob ek jaygay.”</aside>
+    <aside class="notes">Open with: this is a complete penalty-tracking system for my college — attendance, fines, payments and student login in one place.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>1</span></div>
   </section>
 
@@ -169,12 +166,12 @@
   <section class="slide">
     <h2><span class="kicker">Slide 2</span>The Problem</h2>
     <div class="grid g2">
-      <div class="card"><b>Manual tracking</b><span>Attendance, class miss, lab miss, presentation fee — alada alada khata/note-এ রাখতে হয়।</span></div>
-      <div class="card"><b>Human error</b><span>কোন student-এর কত Chocolate/Kacchi/Duck বা টাকা বাকি — মিলিয়ে বের করা কঠিন।</span></div>
-      <div class="card"><b>No student view</b><span>Student নিজের penalty/payment status দেখতে পায় না; সবকিছু teacher-এর উপর নির্ভরশীল।</span></div>
-      <div class="card"><b>No single source</b><span>Excel, paper আর messaging-এ তথ্য ছড়ানো — audit/report তৈরি করা সময়সাপেক্ষ।</span></div>
+      <div class="card"><b>Manual tracking</b><span>Attendance, class misses, lab misses and presentation fees are kept in separate registers.</span></div>
+      <div class="card"><b>Human error</b><span>Finding out how many chocolates, kacchis, ducks or taka a student owes is difficult.</span></div>
+      <div class="card"><b>No student view</b><span>Students cannot see their own penalties or payment status; everything depends on the teacher.</span></div>
+      <div class="card"><b>No single source</b><span>Data is scattered across Excel sheets, paper and messages — reports take a long time.</span></div>
     </div>
-    <aside class="notes">Boostmotivation: manually ৬৭ student-এর হিসাব রাখা কত কঠিন — Teacher একজন, student অনেক।</aside>
+    <aside class="notes">Motivation: one teacher handling 67 students manually is the core problem this system solves.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>2</span></div>
   </section>
 
@@ -182,8 +179,8 @@
   <section class="slide">
     <h2><span class="kicker">Slide 3</span>Objectives &amp; Scope</h2>
     <ol>
-      <li>Digital attendance marking — <b>Present / Absent + A+</b> for every sheet type (class, class test, lab, presentation).</li>
-      <li>Automatic penalty generation from confirmed attendance — manual entry বাদ।</li>
+      <li>Digital attendance marking — <b>Present / Absent</b> and <b>A+</b> for every sheet type (class, class test, lab, presentation).</li>
+      <li>Automatic penalty generation from confirmed attendance — no manual entry.</li>
       <li>Students get their own login to view penalties, payments and notices.</li>
       <li>Admin-managed master data (department, semester, batch, subject, course) and login slideshow.</li>
       <li>Excel bulk import/export, reports, analytics and audit log.</li>
@@ -192,7 +189,7 @@
       <span class="tag">CSE-67 … CSE-75</span><span class="tag">Semester 1–10</span>
       <span class="tag">BDT (৳)</span><span class="tag">67 Students imported</span>
     </div>
-    <aside class="notes">Scope Bangla: “ভর্তি/import থেকে শুরু করে attendance, fine, payment, report — পুরো lifecycle।”</aside>
+    <aside class="notes">Scope: from student import through attendance, penalties, payments and reports — the full lifecycle.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>3</span></div>
   </section>
 
@@ -207,11 +204,11 @@
       <div class="box">Student sees it</div>
     </div>
     <div class="grid g3" style="margin-top:24px">
-      <div class="card"><b>Draft first</b><span>Sheet save → draft. Confirm করলেই penalty তৈরি; delete করলে revert।</span></div>
-      <div class="card"><b>Role based</b><span>Admin, Teacher, Student — তিন আলাদা access level।</span></div>
-      <div class="card"><b>Live</b><span>Vercel + Render + Atlas + Cloudinary-এ publicly hosted।</span></div>
+      <div class="card"><b>Draft first</b><span>Sheet is saved as a draft. Penalties are created only on confirm; deleting a confirmed sheet reverses them.</span></div>
+      <div class="card"><b>Role based</b><span>Admin, Teacher and Student — three separate access levels.</span></div>
+      <div class="card"><b>Live</b><span>Publicly hosted on Vercel + Render + MongoDB Atlas + Cloudinary.</span></div>
     </div>
-    <aside class="notes">M Mukhya kotha: penalty kichu automatic, kintu confirm na korle kichu hobena — safety.</aside>
+    <aside class="notes">Key point: penalties are automatic, but nothing happens until the sheet is confirmed — that is the safety mechanism.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>4</span></div>
   </section>
 
@@ -220,12 +217,12 @@
     <h2><span class="kicker">Slide 5</span>Users &amp; Roles</h2>
     <table>
       <tr><th>Role</th><th>Login</th><th>What they can do</th></tr>
-      <tr><td><b>Admin (Super Admin)</b></td><td>Own email + password</td><td>Everything + manage teachers, masters, login slides, own credentials</td></tr>
+      <tr><td><b>Admin (Super Admin)</b></td><td>Own email + password</td><td>Everything + manage teachers, dropdown options, login slides, own credentials</td></tr>
       <tr><td><b>Teacher</b></td><td>Email + password</td><td>Students, attendance, penalties, payments, notices, reports</td></tr>
       <tr><td><b>Student</b></td><td>Student ID + <b>Bu@1234</b></td><td>Own dashboard, penalties, payments, notices, receipts</td></tr>
     </table>
-    <p style="margin-top:18px;color:var(--muted);font-size:16px">Login page-এ demo credentials দেখানো হয় না — production-safe।</p>
-    <aside class="notes">Demo: Student ID diye login — password Bu@1234 (institution default)। Admin nijer email/password Profile page-e badlate pareni.</aside>
+    <p style="margin-top:18px;color:var(--muted);font-size:16px">No demo credentials are shown on the login page — production safe.</p>
+    <aside class="notes">The admin can change their own email and password from the My Profile page. Students log in with ID and the default password Bu@1234.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>5</span></div>
   </section>
 
@@ -233,14 +230,14 @@
   <section class="slide">
     <h2><span class="kicker">Slide 6</span>Core Features</h2>
     <div class="grid g3">
-      <div class="card"><b>📋 Attendance</b><span>Excel-like grid, per-student Present/Absent dropdown, A+ star, draft → confirm workflow.</span></div>
-      <div class="card"><b>🍫 Penalties</b><span>Pre-defined + custom rules, bulk assign, auto-calculated totals.</span></div>
-      <div class="card"><b>💰 Payments</b><span>Partial/full payment, PDF receipt, balance auto-recompute.</span></div>
-      <div class="card"><b>👥 Students</b><span>Auto email/password, Excel template + import, filters, bulk delete.</span></div>
-      <div class="card"><b>🔔 Notices</b><span>Audience-based notices + Delete All option for admin/teacher.</span></div>
-      <div class="card"><b>⚙️ Settings</b><span>Institution, currency, penalty rules, theme, login slideshow manager.</span></div>
+      <div class="card"><b>Attendance</b><span>Excel-like grid, per-student Present/Absent dropdown, A+ star, draft → confirm workflow.</span></div>
+      <div class="card"><b>Penalties</b><span>Pre-defined and custom rules, bulk assign to many students, auto-calculated totals.</span></div>
+      <div class="card"><b>Payments</b><span>Partial/full payments, PDF receipts, automatic balance recomputation.</span></div>
+      <div class="card"><b>Students</b><span>Auto email/password, Excel template and import, filters, bulk delete.</span></div>
+      <div class="card"><b>Notices</b><span>Audience-based notices plus a Delete All option for admin and teachers.</span></div>
+      <div class="card"><b>Settings</b><span>Institution, currency, penalty rules, theme and login slideshow manager.</span></div>
     </div>
-    <aside class="notes">Ekhon slide-e sob feature name bolun; porer slide-e penalty rule details.</aside>
+    <aside class="notes">Name all six features here; the next slide explains the penalty rules in detail.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>6</span></div>
   </section>
 
@@ -249,14 +246,14 @@
     <h2><span class="kicker">Slide 7</span>Attendance → Penalty Mapping</h2>
     <table>
       <tr><th>Sheet type / Mark</th><th>Generated item</th><th>Default value</th></tr>
-      <tr><td>Class — Absent</td><td>🍫 Class Miss (Chocolate)</td><td>1</td></tr>
-      <tr><td>Class Test — Absent</td><td>🍛 Class Test Miss (Kacchi)</td><td>1</td></tr>
+      <tr><td>Class — Absent</td><td>Class Miss (Chocolate)</td><td>1</td></tr>
+      <tr><td>Class Test — Absent</td><td>Class Test Miss (Kacchi)</td><td>1</td></tr>
       <tr><td>Lab — Absent</td><td>Lab Miss (money)</td><td>৳2,666.66</td></tr>
       <tr><td>Presentation — Absent</td><td>Presentation Fee (compulsory)</td><td>৳200</td></tr>
-      <tr><td>A+ star tick</td><td>🦆 Ducks</td><td>2</td></tr>
+      <tr><td>A+ star tick</td><td>Ducks</td><td>2</td></tr>
     </table>
-    <p style="margin-top:16px"><b>Draft-first:</b> mark corrections allowed; confirm-এর পরই penalty insert; void করলে reverse + balance recompute।</p>
-    <aside class="notes">Bolun: “Presentation compulsory ২০০ টাকা — absent হলেই ধরা হয়। A+ আলাদা star tick, eta duck penalty na — positive award.”</aside>
+    <p style="margin-top:16px"><b>Draft-first:</b> marks can be corrected; penalties are inserted only on confirm; voiding a sheet reverses penalties and recomputes balances.</p>
+    <aside class="notes">Point out that the presentation fee of ৳200 is compulsory, and the A+ star is an award, not a penalty.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>7</span></div>
   </section>
 
@@ -270,12 +267,12 @@
       <div class="box">MongoDB Atlas</div>
     </div>
     <div class="grid g2" style="margin-top:22px">
-      <div class="card"><b>Image storage</b><span>Cloudinary — login slides, banners. Local uploads-এর বদলে remote URL, serverless-safe।</span></div>
-      <div class="card"><b>Code &amp; CI</b><span>GitHub main branch → push করলেই Vercel auto-deploy; Render manual/blueprint sync।</span></div>
-      <div class="card"><b>Security</b><span>JWT (7d), bcrypt (12 rounds), RBAC, Helmet, CORS, rate limit, HTTP-only cookie।</span></div>
-      <div class="card"><b>Live URL</b><span><b>https://finetrack-fawn.vercel.app</b></span></div>
+      <div class="card"><b>Image storage</b><span>Cloudinary stores login slides and banners. Remote URLs replace local files, so it works on serverless hosts.</span></div>
+      <div class="card"><b>Code &amp; deployment</b><span>Push to the GitHub main branch → Vercel auto-deploys; Render uses manual or blueprint sync.</span></div>
+      <div class="card"><b>Security</b><span>JWT (7 days), bcrypt (12 rounds), role-based access, Helmet, CORS, rate limiting.</span></div>
+      <div class="card"><b>Live URL</b><span>https://finetrack-fawn.vercel.app</span></div>
     </div>
-    <aside class="notes">Sir-ke bolun architecture diagram ta一下: frontend alada, backend alada, DB alada — ei karone free tier-ey chalano jay.</aside>
+    <aside class="notes">Explain the diagram in one line: frontend, backend and database are separate — that is why the whole stack fits in free tiers.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>8</span></div>
   </section>
 
@@ -290,7 +287,7 @@
       <tr><td>Hosting</td><td>Vercel, Render, MongoDB Atlas, Cloudinary, GitHub</td></tr>
       <tr><td>Tools</td><td>Git, npm, PowerShell, curl, Docker (optional), UptimeRobot</td></tr>
     </table>
-    <aside class="notes">Language: JavaScript both frontend &amp; backend — full-stack JS. Tailwind diye UI, ExcelJS diye Excel import/export.</aside>
+    <aside class="notes">Both frontend and backend are JavaScript — a full-stack JavaScript project.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>9</span></div>
   </section>
 
@@ -298,15 +295,15 @@
   <section class="slide">
     <h2><span class="kicker">Slide 10</span>Data Model (Collections)</h2>
     <div class="grid g3">
-      <div class="card"><b>students</b><span>ID, email, batch, semester, roll, summary (chocolate/kacchi/duck/due/paid)</span></div>
-      <div class="card"><b>teachers</b><span>Admin/teacher accounts, role, active status</span></div>
-      <div class="card"><b>penalties</b><span>Type, quantity, subject, amount, status, createdBy</span></div>
-      <div class="card"><b>payments</b><span>Amount, date, receipt no, method</span></div>
-      <div class="card"><b>attendances</b><span>Date, type, marks[] (status + aPlus), confirmed flag</span></div>
-      <div class="card"><b>notices / masters / banners</b><span>Notice audience, dropdown options, login slide images</span></div>
+      <div class="card"><b>students</b><span>ID, email, batch, semester, roll and summary (chocolate, kacchi, duck, due, paid).</span></div>
+      <div class="card"><b>teachers</b><span>Admin/teacher accounts, role and active status.</span></div>
+      <div class="card"><b>penalties</b><span>Type, quantity, subject, amount, status and createdBy.</span></div>
+      <div class="card"><b>payments</b><span>Amount, date, receipt number and method.</span></div>
+      <div class="card"><b>attendances</b><span>Date, type, marks array (status + A+) and confirmed flag.</span></div>
+      <div class="card"><b>notices / masters / banners</b><span>Notice audience, dropdown options and login slide images.</span></div>
     </div>
-    <p style="margin-top:18px;color:var(--muted)">All IDs preserved during local → Atlas migration — relations intact।</p>
-    <aside class="notes">Student summary field ta pre-computed — recompute service penalty/payment badle update kore.</aside>
+    <p style="margin-top:18px;color:var(--muted)">All IDs were preserved during the local → Atlas migration, so relations stayed intact.</p>
+    <aside class="notes">The student summary is pre-computed; a recompute service updates it whenever penalties or payments change.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>10</span></div>
   </section>
 
@@ -314,13 +311,13 @@
   <section class="slide">
     <h2><span class="kicker">Slide 11</span>Live Demo — What to Show</h2>
     <ol>
-      <li>Open <b>https://finetrack-fawn.vercel.app</b> — full-bleed university slide + login form.</li>
-      <li>Login as <b>Student</b> → ID + <b>Bu@1234</b> → dashboard (name, ID, summary cards).</li>
-      <li>Login as <b>Admin</b> → Students → mark attendance → draft → confirm → penalty appears.</li>
+      <li>Open <b>https://finetrack-fawn.vercel.app</b> — full-bleed university slide and login form.</li>
+      <li>Log in as a <b>Student</b> with ID + <b>Bu@1234</b> → dashboard.</li>
+      <li>Log in as <b>Admin</b> → Students → mark attendance → draft → confirm → penalty appears.</li>
       <li>Settings → Login Slides → add / hide / reorder a slide (Cloudinary upload).</li>
-      <li>Notices → Delete All → confirm dialog.</li>
+      <li>Notices → Delete All → confirmation dialog.</li>
     </ol>
-    <aside class="notes">Live demo-e samay kom hole step 1,2,3 dekhan; 4,5 bollei cholbe. Network slow hole Render free sleep — 20 sec wait.</aside>
+    <aside class="notes">If time is short, show steps 1, 2 and 3; just mention 4 and 5. The first load may take ~20 seconds because Render free plan sleeps.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>11</span></div>
   </section>
 
@@ -328,12 +325,12 @@
   <section class="slide">
     <h2><span class="kicker">Slide 12</span>Challenges &amp; Learnings</h2>
     <div class="grid g2">
-      <div class="card"><b>Excel auto-hyperlink</b><span>“Bu@1234” cell became an object → password hashed as “[object Object]”. Cell value normalization দিয়ে ঠিক করা হয়েছে।</span></div>
-      <div class="card"><b>CORS &amp; cookies</b><span>Vercel + Render alada domain — CLIENT_URL exact URL দিতে হয়; production cookie sameSite=none, secure।</span></div>
-      <div class="card"><b>Render Shell limit</b><span>Free plan-এ Shell নেই — seed script local PC থেকে Atlas + Cloudinary-এ চালানো হয়েছে।</span></div>
-      <div class="card"><b>Render auto-detect</b><span>Root Dockerfile/nginx build করে fail — Dockerfile rename + render.yaml blueprint দিয়ে ঠিক।</span></div>
+      <div class="card"><b>Excel auto-hyperlink</b><span>The cell "Bu@1234" became a hyperlink object, so passwords were hashed as "[object Object]". Fixed by normalizing cell values.</span></div>
+      <div class="card"><b>CORS &amp; cookies</b><span>Vercel and Render use different domains — CLIENT_URL must be the exact URL; production cookies use sameSite=none and secure.</span></div>
+      <div class="card"><b>Render Shell limit</b><span>The free plan has no Shell — the banner seed script was run from the local PC against Atlas and Cloudinary instead.</span></div>
+      <div class="card"><b>Render auto-detect</b><span>A root Dockerfile made Render build the nginx image and fail — fixed by renaming it and using render.yaml blueprint.</span></div>
     </div>
-    <aside class="notes">Eta bollei sir dekhaben apnar debugging/real-world problem-solving —marks पड़ेगा।</aside>
+    <aside class="notes">These examples show real debugging and problem-solving experience — good points to mention to the teacher.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>12</span></div>
   </section>
 
@@ -341,23 +338,23 @@
   <section class="slide">
     <h2><span class="kicker">Slide 13</span>Future Scope</h2>
     <ul>
-      <li>Fee structure per semester with automated dues and reminders.</li>
-      <li>SMS/email notification when a penalty is added or payment is made.</li>
-      <li>Online payment gateway integration ( SSLCommerz / Stripe ).</li>
+      <li>Semester-wise fee structure with automated dues and reminders.</li>
+      <li>SMS/email notification whenever a penalty is added or a payment is made.</li>
+      <li>Online payment gateway integration (SSLCommerz / Stripe).</li>
       <li>Mobile app for students (React Native / Flutter).</li>
-      <li>Advanced analytics — department-wise, semester-wise trend and prediction.</li>
+      <li>Advanced analytics — department and semester trends with predictions.</li>
     </ul>
-    <aside class="notes">Future scope ২-৩টা বলুন; বাকি slide-এ সব লেখা আছে দেখিয়ে দিন।</aside>
+    <aside class="notes">Mention two or three future ideas; the rest are visible on the slide.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>13</span></div>
   </section>
 
   <!-- 14 -->
   <section class="slide hero">
-    <div class="logo" style="font-size:26px">✅</div>
+    <div class="logo" style="font-size:26px">✓</div>
     <h1>Thank You</h1>
     <p>Questions &amp; Suggestions are welcome</p>
     <div class="meta">Live: https://finetrack-fawn.vercel.app &nbsp;|&nbsp; FineTrack · 2026</div>
-    <aside class="notes">Shere khulun: “Sir, kichu suggestion thakle janaben।”</aside>
+    <aside class="notes">Close with: Sir, please share any suggestions you may have.</aside>
     <div class="foot"><span>FineTrack · Final Presentation</span><span>14</span></div>
   </section>
 
@@ -376,7 +373,7 @@
     slides.forEach((s,n)=>s.classList.toggle('active', n===i));
     document.getElementById('progress').style.width = ((i+1)/slides.length*100)+'%';
     const foot = slides[i].querySelector('.foot span:last-child');
-    if(foot) foot.textContent = (i+1);
+    if(foot) foot.textContent = String(i+1);
   }
   function go(d){ i = Math.min(slides.length-1, Math.max(0, i+d)); render(); }
   document.addEventListener('keydown', e=>{
